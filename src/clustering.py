@@ -69,14 +69,14 @@ def cluster_articles(
     if upper_k < 2:
         return [{"label": "Results", "articles": list(articles)}]
 
-    best_k, best_score, best_labels = 2, -1.0, None
+    best_score, best_labels = -1.0, None
     for k in range(2, upper_k + 1):
         km = KMeans(n_clusters=k, random_state=42, n_init=10).fit(X)
         if len(set(km.labels_)) < 2:
             continue
         score = silhouette_score(X, km.labels_)
         if score > best_score:
-            best_k, best_score, best_labels = k, score, km.labels_
+            best_score, best_labels = score, km.labels_
 
     if best_labels is None:
         return [{"label": "Results", "articles": list(articles)}]

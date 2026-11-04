@@ -54,8 +54,8 @@ class TestClusterArticles:
 
     def test_clusters_when_embeddings_present(self):
         # Inject fake embeddings: two distinct topics
-        from src.ranking import _embedding_cache, _article_cache_key
-        import numpy as np
+
+        from src.ranking import _article_cache_key, _embedding_cache
         try:
             import torch
         except ImportError:

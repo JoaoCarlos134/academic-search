@@ -1,5 +1,7 @@
-import pytest
 from datetime import timedelta
+
+import pytest
+
 from src.models import Article
 
 
@@ -20,6 +22,7 @@ def db(tmp_path, monkeypatch):
     monkeypatch.setenv("CACHE_DB", db_path)
     # Re-import to pick up new env var and create fresh engine/tables
     import importlib
+
     import src.cache as cache_mod
     importlib.reload(cache_mod)
     return cache_mod

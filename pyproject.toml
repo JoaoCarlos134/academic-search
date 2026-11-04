@@ -1,7 +1,11 @@
 [project]
 name = "academic-search"
 version = "0.1.0"
-description = "Local academic search engine"
+description = "Search OpenAlex, Scopus, IEEE Xplore and Semantic Scholar at once: deduplicated, ranked, retraction-flagged"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "João Carlos Jachenski Junior" }]
 requires-python = ">=3.11"
 
 dependencies = [
@@ -16,6 +20,10 @@ dependencies = [
     "scikit-learn>=1.8.0",
 ]
 
+[project.urls]
+Homepage = "https://github.com/JoaoCarlos134/academic-search"
+Repository = "https://github.com/JoaoCarlos134/academic-search"
+
 [project.scripts]
 search = "src.cli:app"
 academic-web = "src.web:main"
@@ -26,6 +34,14 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
+# Long lines are tolerated: URLs, API query strings and Streamlit markup read
+# worse wrapped. The rest of E, F and I is enforced in CI.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Streamlit puts src/ on sys.path, so web.py inserts the project root before
+# importing `src.*`; those imports cannot move above the shim.
+"src/web.py" = ["E402"]
 
 [dependency-groups]
 dev = [

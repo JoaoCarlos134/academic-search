@@ -19,9 +19,9 @@ uv run search main "deep learning" --source openalex --source semanticscholar
 # Web interface
 uv run streamlit run src/web.py
 
-# Lint / format
-ruff check src/
-ruff check --fix src/
+# Lint / format (CI runs `ruff check src/ tests/` and pytest on every push)
+ruff check src/ tests/
+ruff check --fix src/ tests/
 ruff format src/
 
 # Run the test suite

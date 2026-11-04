@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 import src.cache as cache
+from src import retractions
 from src.models import Article
 from src.providers.elsevier import search as elsevier_search
 from src.providers.ieee import search as ieee_search
@@ -17,7 +18,6 @@ from src.providers.openalex import search as openalex_search
 from src.providers.semanticscholar import search as semanticscholar_search
 from src.ranking import score_articles
 from src.utils import dedup_articles
-from src import retractions
 
 app = typer.Typer()
 console = Console()

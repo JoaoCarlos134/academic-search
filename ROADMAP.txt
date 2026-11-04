@@ -1,6 +1,6 @@
 ROADMAP — Academic Search
 =========================
-Atualizado: 2026-09-09 (rework da documentacao para publico externo)
+Atualizado: 2026-11-04 (CI, metadados do pacote, lint zerado)
 
 LEGENDA: [ ] pendente  [x] concluido  [-] em progresso
 
@@ -8,6 +8,26 @@ STATUS 2026-10-28: PROJETO CONCLUIDO. Em uso com OpenAlex, Elsevier/Scopus
 (chave institucional funcionando) e Semantic Scholar. Sem chave do IEEE: o
 provedor existe, mas nunca foi testado com chave real. Nada pendente alem de
 manutencao.
+
+========================================
+SESSAO 2026-11-04 — CONCLUIDO
+========================================
+
+[x] CI no GitHub Actions (.github/workflows/ci.yml)
+    ubuntu-latest + uv: `ruff check src/ tests/` e `pytest`. Nenhum teste
+    toca a rede nem precisa de chave, entao o CI roda sem segredos.
+
+[x] Lint zerado (87 achados -> 0)
+    Corrigidos de verdade: imports nao usados (count_hidden em web.py,
+    numpy/pytest nos testes), variavel morta best_k em clustering.py, ordem
+    de imports. Configurados, com o motivo no pyproject: E501 ignorado
+    (URLs e markup do Streamlit ficam piores quebrados) e E402 so em
+    src/web.py (o shim de sys.path tem de vir antes dos imports de src.*).
+    Rejeitado: rodar `ruff format` na arvore toda (14 arquivos, diff grande
+    sem ganho de comportamento).
+
+[x] pyproject.toml com license = "MIT", descricao real, autor, URLs e readme.
+    Badges de CI e licenca e secao "License" nos dois READMEs.
 
 ========================================
 SESSAO 2026-09-09 — CONCLUIDO

@@ -1,5 +1,8 @@
 # Academic Search
 
+[![CI](https://github.com/JoaoCarlos134/academic-search/actions/workflows/ci.yml/badge.svg)](https://github.com/JoaoCarlos134/academic-search/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **English** · [Português (pt-BR)](README.pt-BR.md)
 
 Search four academic databases at once, collapse the duplicates they return, and
@@ -186,3 +189,9 @@ Architecture notes, module-by-module responsibilities, conventions and a
 walkthrough for adding a new provider live in
 [CONTRIBUTING.md](CONTRIBUTING.md). Open items and change history are in
 [`ROADMAP.txt`](ROADMAP.txt).
+
+## License
+
+[MIT](LICENSE) © João Carlos Jachenski Junior. Data returned by each provider
+remains under that provider's terms; the Retraction Watch dataset is distributed
+by Crossref under its own terms.

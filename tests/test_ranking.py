@@ -1,6 +1,12 @@
 import pytest
+
 from src.models import Article
-from src.ranking import _keyword_similarity, _normalize_citations, _recency_score, score_articles
+from src.ranking import (
+    _keyword_similarity,
+    _normalize_citations,
+    _recency_score,
+    score_articles,
+)
 
 
 def _art(title="paper", abstract=None, year=2020, citations=0, source="openalex"):
