@@ -31,6 +31,9 @@ class Article:
     is_oa: bool | None = None
     oa_url: str | None = None
     concepts: list[str] | None = None
+    # OpenAlex per-paper keywords (machine-assigned, more specific than concepts);
+    # SciKeywordMap builds its keyword map from these.
+    keywords: list[str] | None = None
     retracted: bool | None = None       # None = not checked; True = retracted (Retraction Watch)
 
     def __hash__(self):

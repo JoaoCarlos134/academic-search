@@ -4,9 +4,9 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-from src.models import Article
+from academic_search.models import Article
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 _VERIFY_SSL = os.getenv("HTTPX_VERIFY_SSL", "true").lower() != "false"
 

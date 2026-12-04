@@ -1,6 +1,6 @@
 import pytest
 
-from src.models import Article
+from academic_search.models import Article
 
 
 def _art(doi):
@@ -15,7 +15,7 @@ def retractions_mod(tmp_path, monkeypatch):
     """Isolated retractions module with a temp CSV path."""
     import importlib
 
-    import src.retractions as r
+    import academic_search.retractions as r
     monkeypatch.setattr(r, "CACHE_FILE", tmp_path / "retractions.csv")
     importlib.reload(r)
     monkeypatch.setattr(r, "CACHE_FILE", tmp_path / "retractions.csv")

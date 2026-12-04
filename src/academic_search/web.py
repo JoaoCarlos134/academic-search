@@ -9,8 +9,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-# When Streamlit runs this file it adds src/ to sys.path, breaking `import src.*`.
-# Insert the project root so the src package is always resolvable.
+# When Streamlit runs this file it puts src/academic_search/ on sys.path, not
+# src/. Insert src/ so the academic_search package is always resolvable.
 _project_root = str(Path(__file__).resolve().parent.parent)
 if _project_root not in sys.path:
     sys.path.insert(0, _project_root)
@@ -20,9 +20,9 @@ import streamlit as st
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
-import src.cache as cache
-from src import retractions
-from src.cache import (
+import academic_search.cache as cache
+from academic_search import retractions
+from academic_search.cache import (
     clear_hidden,
     get_hidden_articles,
     get_hidden_dois,
@@ -31,17 +31,17 @@ from src.cache import (
     sweep_hidden,
     unhide_article,
 )
-from src.cache import (
+from academic_search.cache import (
     invalidate as cache_invalidate,
 )
-from src.clustering import cluster_articles
-from src.models import Article
-from src.providers.elsevier import search as elsevier_search
-from src.providers.ieee import search as ieee_search
-from src.providers.openalex import search as openalex_search
-from src.providers.semanticscholar import search as semanticscholar_search
-from src.ranking import score_articles
-from src.utils import dedup_articles
+from academic_search.clustering import cluster_articles
+from academic_search.models import Article
+from academic_search.providers.elsevier import search as elsevier_search
+from academic_search.providers.ieee import search as ieee_search
+from academic_search.providers.openalex import search as openalex_search
+from academic_search.providers.semanticscholar import search as semanticscholar_search
+from academic_search.ranking import score_articles
+from academic_search.utils import dedup_articles
 
 # ── async orchestrator (same logic as cli.py) ─────────────────────────────────
 

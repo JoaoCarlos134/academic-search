@@ -9,15 +9,15 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-import src.cache as cache
-from src import retractions
-from src.models import Article
-from src.providers.elsevier import search as elsevier_search
-from src.providers.ieee import search as ieee_search
-from src.providers.openalex import search as openalex_search
-from src.providers.semanticscholar import search as semanticscholar_search
-from src.ranking import score_articles
-from src.utils import dedup_articles
+import academic_search.cache as cache
+from academic_search import retractions
+from academic_search.models import Article
+from academic_search.providers.elsevier import search as elsevier_search
+from academic_search.providers.ieee import search as ieee_search
+from academic_search.providers.openalex import search as openalex_search
+from academic_search.providers.semanticscholar import search as semanticscholar_search
+from academic_search.ranking import score_articles
+from academic_search.utils import dedup_articles
 
 app = typer.Typer()
 console = Console()

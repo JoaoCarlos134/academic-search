@@ -1,6 +1,6 @@
 ROADMAP — Academic Search
 =========================
-Atualizado: 2026-11-04 (CI, metadados do pacote, lint zerado)
+Atualizado: 2026-12-04 (pacote academic_search, keywords do OpenAlex)
 
 LEGENDA: [ ] pendente  [x] concluido  [-] em progresso
 
@@ -8,6 +8,26 @@ STATUS 2026-10-28: PROJETO CONCLUIDO. Em uso com OpenAlex, Elsevier/Scopus
 (chave institucional funcionando) e Semantic Scholar. Sem chave do IEEE: o
 provedor existe, mas nunca foi testado com chave real. Nada pendente alem de
 manutencao.
+
+========================================
+SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
+========================================
+
+[x] Pacote renomeado de `src` para `academic_search` (src layout:
+    src/academic_search/). Motivo: o SciKeywordMap vai instalar este projeto
+    como biblioteca para a sua pagina de busca, e um pacote chamado `src` nao
+    se instala limpo em outro projeto (nome generico, colide). Comandos
+    `search` e `academic-web` mantem os nomes; caminhos de cache, retractions
+    e .env continuam na raiz do repositorio (parents[2]).
+    Rejeitado: copiar os provedores para o SciKeywordMap (duas copias que
+    divergem) e juntar os repositorios (este e publico, o outro privado).
+[x] Article.keywords: keywords por artigo do OpenAlex (maior score primeiro,
+    minusculas, sem repeticao), salvas no cache SQLite (coluna nova migrada).
+    Sao a materia-prima do mapa de keywords do SciKeywordMap; os 5 `concepts`
+    sao genericos demais para isso. tests/test_openalex.py (3 testes).
+[x] OPENALEX_API_KEY opcional: desde fev/2026 requisicoes sem chave dividem
+    uma cota diaria pequena por IP; um site publico precisa da chave propria.
+    Buscas ja em cache de antes desta mudanca ficam sem keywords ate expirarem.
 
 ========================================
 SESSAO 2026-11-04 — CONCLUIDO

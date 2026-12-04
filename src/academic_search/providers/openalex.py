@@ -4,14 +4,17 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
-from src.models import Article
-from src.utils import http_get
+from academic_search.models import Article
+from academic_search.utils import http_get
 
 load_dotenv()
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.openalex.org/works"
 EMAIL = os.getenv("OPENALEX_EMAIL", "")
+# Since Feb 2026 requests without a key share a small per-IP budget; a free
+# key (https://openalex.org/settings/api) gets its own. Needed for a public site.
+API_KEY = os.getenv("OPENALEX_API_KEY", "")
 
 _VENUE_TYPE_MAP = {
     "journal": "journal",
@@ -28,11 +31,13 @@ async def search(query: str, limit: int = 20) -> list[Article]:
         "select": (
             "title,publication_year,doi,abstract_inverted_index,"
             "authorships,primary_location,cited_by_count,"
-            "open_access,concepts,id"
+            "open_access,concepts,keywords,id"
         ),
     }
     if EMAIL:
         params["mailto"] = EMAIL
+    if API_KEY:
+        params["api_key"] = API_KEY
 
     response = await http_get(BASE_URL, params=params)
     response.raise_for_status()
@@ -59,6 +64,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 is_oa=oa.get("is_oa"),
                 oa_url=oa.get("oa_url"),
                 concepts=_extract_concepts(work.get("concepts", [])),
+                keywords=_extract_keywords(work.get("keywords") or []),
             )
         )
 
@@ -102,3 +108,14 @@ def _extract_publisher(location: dict) -> Optional[str]:
 def _extract_concepts(concepts: list) -> Optional[list[str]]:
     names = [c["display_name"] for c in concepts[:5] if c.get("display_name")]
     return names if names else None
+
+
+def _extract_keywords(keywords: list) -> Optional[list[str]]:
+    """OpenAlex keywords, highest score first, lower-cased, without repeats."""
+    ranked = sorted(keywords, key=lambda k: k.get("score") or 0, reverse=True)
+    names: list[str] = []
+    for k in ranked:
+        name = (k.get("display_name") or "").strip().lower()
+        if name and name not in names:
+            names.append(name)
+    return names or None

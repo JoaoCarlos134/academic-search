@@ -10,15 +10,15 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from src.utils import _normalize_doi, http_get_sync
+from academic_search.utils import _normalize_doi, http_get_sync
 
 if TYPE_CHECKING:
-    from src.models import Article
+    from academic_search.models import Article
 
 logger = logging.getLogger(__name__)
 
 CSV_URL = "https://api.labs.crossref.org/data/retractionwatch"
-CACHE_FILE = Path(__file__).resolve().parent.parent / "retractions_cache.csv"
+CACHE_FILE = Path(__file__).resolve().parents[2] / "retractions_cache.csv"
 TTL = timedelta(days=7)
 
 _dois_set: set[str] | None = None

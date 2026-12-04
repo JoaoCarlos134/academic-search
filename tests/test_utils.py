@@ -1,6 +1,6 @@
 
-from src.models import Article
-from src.utils import _normalize_doi, dedup_articles
+from academic_search.models import Article
+from academic_search.utils import _normalize_doi, dedup_articles
 
 
 def _art(doi=None, title="T", source="openalex"):

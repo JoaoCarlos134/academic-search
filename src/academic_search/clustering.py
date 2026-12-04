@@ -9,8 +9,8 @@ import logging
 import re
 from collections import Counter
 
-from src.models import Article
-from src.ranking import _article_cache_key, _embedding_cache
+from academic_search.models import Article
+from academic_search.ranking import _article_cache_key, _embedding_cache
 
 logger = logging.getLogger(__name__)
 

@@ -3,7 +3,7 @@ import math
 from datetime import datetime
 from typing import Optional
 
-from src.models import Article
+from academic_search.models import Article
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +113,9 @@ def _bytes_to_tensor(data: bytes, dim: int):
 
 def _embedding_similarity(articles: list[Article], query: str, model) -> list[float]:
     """Cache hierarchy: in-memory dict → SQLite → encode + persist."""
-    from src import cache  # local import to avoid hard dependency in unit tests
+    from academic_search import (
+        cache,  # local import to avoid hard dependency in unit tests
+    )
 
     keys = [_article_cache_key(a) for a in articles]
 

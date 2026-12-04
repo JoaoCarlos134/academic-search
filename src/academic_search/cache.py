@@ -20,10 +20,10 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Session
 
-from src.models import Article
+from academic_search.models import Article
 
 TTL = timedelta(hours=24)
-_DEFAULT_DB = Path(__file__).resolve().parent.parent / "academic_cache.db"
+_DEFAULT_DB = Path(__file__).resolve().parents[2] / "academic_cache.db"
 _DB_PATH = os.getenv("CACHE_DB", str(_DEFAULT_DB))
 _engine = create_engine(f"sqlite:///{_DB_PATH}")
 
@@ -58,6 +58,7 @@ class _CachedArticle(_Base):
     is_oa = Column(Boolean, nullable=True)
     oa_url = Column(String, nullable=True)
     concepts = Column(Text, nullable=True)  # JSON-encoded list[str] | None
+    keywords = Column(Text, nullable=True)  # JSON-encoded list[str] | None
     retracted = Column(Boolean, nullable=True)
 
 
@@ -87,6 +88,7 @@ _EXTRA_COLS = {
     "is_oa": "BOOLEAN",
     "oa_url": "VARCHAR",
     "concepts": "TEXT",
+    "keywords": "TEXT",
     "retracted": "BOOLEAN",
 }
 
@@ -238,6 +240,7 @@ def store(query: str, articles: list[Article]) -> None:
                     is_oa=article.is_oa,
                     oa_url=article.oa_url,
                     concepts=json.dumps(article.concepts) if article.concepts is not None else None,
+                    keywords=json.dumps(article.keywords) if article.keywords is not None else None,
                     retracted=article.retracted,
                 )
             )
@@ -288,5 +291,6 @@ def _to_article(row: _CachedArticle) -> Article:
         is_oa=row.is_oa,
         oa_url=row.oa_url,
         concepts=json.loads(row.concepts) if row.concepts is not None else None,
+        keywords=json.loads(row.keywords) if row.keywords is not None else None,
         retracted=row.retracted,
     )

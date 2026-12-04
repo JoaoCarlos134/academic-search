@@ -8,19 +8,20 @@ it, see the [README](README.md).
 ```
 academic-search/
 ├── src/
-│   ├── cli.py             # CLI entry point (Typer)
-│   ├── web.py             # Web entry point (Streamlit)
-│   ├── models.py          # Article dataclass — the single shared model
-│   ├── cache.py           # SQLite via SQLAlchemy: searches, hidden articles, embeddings
-│   ├── ranking.py         # score = similarity + recency + source + citations
-│   ├── utils.py           # http_get, _normalize_doi, dedup_articles
-│   ├── retractions.py     # Retraction Watch CSV downloader + matcher
-│   ├── clustering.py      # KMeans with auto-K via silhouette score
-│   └── providers/
-│       ├── openalex.py        # OpenAlex Works API (free)
-│       ├── elsevier.py        # Scopus Search API
-│       ├── ieee.py            # IEEE Xplore API
-│       └── semanticscholar.py # Semantic Scholar Graph API
+│   └── academic_search/   # the package (src layout; importable as `academic_search`)
+│       ├── cli.py             # CLI entry point (Typer)
+│       ├── web.py             # Web entry point (Streamlit)
+│       ├── models.py          # Article dataclass — the single shared model
+│       ├── cache.py           # SQLite via SQLAlchemy: searches, hidden articles, embeddings
+│       ├── ranking.py         # score = similarity + recency + source + citations
+│       ├── utils.py           # http_get, _normalize_doi, dedup_articles
+│       ├── retractions.py     # Retraction Watch CSV downloader + matcher
+│       ├── clustering.py      # KMeans with auto-K via silhouette score
+│       └── providers/
+│           ├── openalex.py        # OpenAlex Works API (free)
+│           ├── elsevier.py        # Scopus Search API
+│           ├── ieee.py            # IEEE Xplore API
+│           └── semanticscholar.py # Semantic Scholar Graph API
 ├── tests/                 # pytest, 74 tests
 ├── docs/screenshots/      # README images
 ├── pyproject.toml         # deps + scripts (search, academic-web)
@@ -99,7 +100,7 @@ uv add <package>     # never `pip install`
 - All UI and CLI strings are English. Keep it that way; `README.pt-BR.md` is the
   only Portuguese surface.
 - Never call `httpx` directly. Use `http_get()` (async) or `http_get_sync()`
-  (blocking) from `src/utils.py` — they carry the corporate-proxy SSL fallback
+  (blocking) from `src/academic_search/utils.py` — they carry the corporate-proxy SSL fallback
   that raw `httpx` calls silently lack.
 - SQLite datetimes are always naive UTC — use `cache._utcnow()`.
 - Always pass DOIs through `_normalize_doi()` before comparing or hashing.
@@ -109,11 +110,11 @@ uv add <package>     # never `pip install`
 
 ## Adding a provider
 
-1. Create `src/providers/new.py` with `async def search(query, limit) -> list[Article]`.
-2. Register it in `_search_all()` in **both** `src/cli.py` and `src/web.py`.
+1. Create `src/academic_search/providers/new.py` with `async def search(query, limit) -> list[Article]`.
+2. Register it in `_search_all()` in **both** `src/academic_search/cli.py` and `src/academic_search/web.py`.
 3. Add `"new"` to `_PROVIDER_NAMES` in both files.
-4. Add it to `SOURCE_WEIGHTS` in `src/ranking.py`.
-5. Add it to `_ALL_SOURCES` in `src/web.py` (the UI filter).
+4. Add it to `SOURCE_WEIGHTS` in `src/academic_search/ranking.py`.
+5. Add it to `_ALL_SOURCES` in `src/academic_search/web.py` (the UI filter).
 6. Normalize DOIs via `_normalize_doi` so cross-provider dedup works.
 
 ## Before you edit

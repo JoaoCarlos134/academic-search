@@ -5,8 +5,8 @@ from typing import Optional
 
 from dotenv import load_dotenv
 
-from src.models import Article
-from src.utils import http_get
+from academic_search.models import Article
+from academic_search.utils import http_get
 
 logger = logging.getLogger(__name__)
 

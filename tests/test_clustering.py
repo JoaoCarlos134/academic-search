@@ -1,7 +1,7 @@
 import pytest
 
-from src.clustering import _infer_label, cluster_articles
-from src.models import Article
+from academic_search.clustering import _infer_label, cluster_articles
+from academic_search.models import Article
 
 
 def _art(title, doi=None):
@@ -55,7 +55,7 @@ class TestClusterArticles:
     def test_clusters_when_embeddings_present(self):
         # Inject fake embeddings: two distinct topics
 
-        from src.ranking import _article_cache_key, _embedding_cache
+        from academic_search.ranking import _article_cache_key, _embedding_cache
         try:
             import torch
         except ImportError:

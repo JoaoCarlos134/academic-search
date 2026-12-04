@@ -95,6 +95,7 @@ cp .env.example .env
 | Variavel | Obrigatoria? | Como obter |
 |----------|--------------|------------|
 | `OPENALEX_EMAIL` | Nao | Qualquer email — coloca voce na polite pool do OpenAlex (rate limit melhor) |
+| `OPENALEX_API_KEY` | Nao | Chave gratuita em https://openalex.org/settings/api. Sem ela, as requisicoes dividem uma pequena cota diaria por IP (OpenAlex, desde fev/2026) |
 | `ELSEVIER_API_KEY` | So para Scopus | https://dev.elsevier.com/ (precisa de filiacao academica) |
 | `ELSEVIER_INST_TOKEN` | So para Scopus | Fornecido pela Elsevier para ativar a API |
 | `IEEE_API_KEY` | So para IEEE | https://developer.ieee.org/ (gratis) |
@@ -173,7 +174,7 @@ cli.py / web.py
   └─ renderizacao / exportacao
 ```
 
-Pesos do score, em `src/ranking.py`:
+Pesos do score, em `src/academic_search/ranking.py`:
 
 | Componente | Peso | Metodo |
 |------------|------|--------|

@@ -2,7 +2,7 @@ from datetime import timedelta
 
 import pytest
 
-from src.models import Article
+from academic_search.models import Article
 
 
 def _art(doi, title="T", source="openalex", citations=0):
@@ -11,7 +11,7 @@ def _art(doi, title="T", source="openalex", citations=0):
         authors=["Author A"], venue="Journal X", source=source,
         url=f"https://doi.org/{doi}", citations=citations,
         score=0.5, venue_type="journal", publisher=None,
-        is_oa=True, oa_url=None, concepts=["ML"],
+        is_oa=True, oa_url=None, concepts=["ML"], keywords=["keyword map"],
     )
 
 
@@ -23,7 +23,7 @@ def db(tmp_path, monkeypatch):
     # Re-import to pick up new env var and create fresh engine/tables
     import importlib
 
-    import src.cache as cache_mod
+    import academic_search.cache as cache_mod
     importlib.reload(cache_mod)
     return cache_mod
 
@@ -47,6 +47,7 @@ class TestCacheStoreGet:
         assert result[0].citations == 42
         assert result[0].is_oa is True
         assert result[0].concepts == ["ML"]
+        assert result[0].keywords == ["keyword map"]
 
     def test_store_overwrites_previous(self, db):
         db.store("q", [_art("10.1/old")])

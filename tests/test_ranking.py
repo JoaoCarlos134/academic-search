@@ -1,7 +1,7 @@
 import pytest
 
-from src.models import Article
-from src.ranking import (
+from academic_search.models import Article
+from academic_search.ranking import (
     _keyword_similarity,
     _normalize_citations,
     _recency_score,
@@ -50,7 +50,7 @@ class TestKeywordSimilarity:
 
 class TestRecencyScore:
     def test_current_year_high(self):
-        from src.ranking import CURRENT_YEAR
+        from academic_search.ranking import CURRENT_YEAR
         score = _recency_score(CURRENT_YEAR)
         assert score == pytest.approx(1.0)
 
@@ -102,7 +102,7 @@ class TestScoreArticles:
         assert len(result) == 2
 
     def test_recent_paper_not_penalized(self):
-        from src.ranking import CURRENT_YEAR
+        from academic_search.ranking import CURRENT_YEAR
         recent = _art("deep learning", year=CURRENT_YEAR, citations=0)
         old = _art("deep learning", year=CURRENT_YEAR - 10, citations=1000)
         result = score_articles([recent, old], "deep learning")

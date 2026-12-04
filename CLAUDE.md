@@ -17,7 +17,7 @@ uv run search main "neural networks" --limit 20
 uv run search main "deep learning" --source openalex --source semanticscholar
 
 # Web interface
-uv run streamlit run src/web.py
+uv run streamlit run src/academic_search/web.py
 
 # Lint / format (CI runs `ruff check src/ tests/` and pytest on every push)
 ruff check src/ tests/
@@ -40,16 +40,16 @@ Academic paper search engine with CLI and web (Streamlit) interfaces.
 **Data flow:** `cli.py` / `web.py` → `providers/*.py` (async fetch in parallel) → `ranking.py` (score) → display / export
 
 **Entry points:**
-- CLI: `search` command (defined in `pyproject.toml` → `src.cli:app`)
-- Web: `uv run streamlit run src/web.py` or `uv run academic-web`
+- CLI: `search` command (defined in `pyproject.toml` → `academic_search.cli:app`)
+- Web: `uv run streamlit run src/academic_search/web.py` or `uv run academic-web`
 
-### Core model (`src/models.py`)
+### Core model (`src/academic_search/models.py`)
 
 `Article` is the single shared dataclass all providers must produce. Deduplication uses DOI when available, falling back to title.
 
-Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`, `citations`, `score`, `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts`, `retracted`.
+Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`, `citations`, `score`, `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts`, `keywords` (OpenAlex only, used by SciKeywordMap), `retracted`.
 
-### Providers (`src/providers/`)
+### Providers (`src/academic_search/providers/`)
 
 Each provider is `async def search(query: str, limit: int) -> list[Article]`. All four run in parallel via `asyncio.gather` in `_search_all()`.
 
@@ -68,7 +68,7 @@ When adding a new provider: add it to `_search_all()` in both `cli.py` and `web.
 
 **Limit semantics:** the `limit` (CLI `--limit` / web slider) caps the *final* ranked list — it is not a per-provider fetch size. Both orchestrators fetch `min(limit * 3, 100)` candidates per provider for ranking headroom. Keep this pipeline order: fetch → merge + dedup → rank → apply filters → truncate to `limit`.
 
-### Ranking (`src/ranking.py`)
+### Ranking (`src/academic_search/ranking.py`)
 
 Scores each `Article` as a weighted sum of four components:
 
@@ -81,11 +81,11 @@ Scores each `Article` as a weighted sum of four components:
 
 Model is lazy-loaded on first use; if `sentence-transformers` is not installed or fails, falls back silently to keyword overlap.
 
-### Cache (`src/cache.py`)
+### Cache (`src/academic_search/cache.py`)
 
 SQLite via SQLAlchemy. TTL 24h, keyed by `query` string. Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
 
-### Web interface (`src/web.py`)
+### Web interface (`src/academic_search/web.py`)
 
 Streamlit single-page app (tabs: **Search**, **Export**, **Hidden**). All UI strings are English. Key design constraints:
 - All search results are persisted in `st.session_state.results` — never re-fetch on widget events.
@@ -107,10 +107,11 @@ API keys are loaded from `.env` via `python-dotenv`. Required keys:
 Optional:
 - `SEMANTIC_SCHOLAR_API_KEY` — higher rate limits for Semantic Scholar; if omitted, the anonymous tier is used
 - `OPENALEX_EMAIL` — joins the OpenAlex polite pool (better rate limits)
+- `OPENALEX_API_KEY` — optional free key; without it requests share a small per-IP daily budget
 - `HTTPX_VERIFY_SSL=false` — disable SSL verification for corporate proxies with self-signed certs
 - `CACHE_DB` — path for the SQLite cache file (default: `academic_cache.db`)
 
-All outbound HTTP goes through `src/utils.py`: `http_get()` (async, used by every
+All outbound HTTP goes through `src/academic_search/utils.py`: `http_get()` (async, used by every
 provider) and `http_get_sync()` (blocking, used by the Retraction Watch download).
 Both honour `HTTPX_VERIFY_SSL` and retry once with verification off on
 `CERTIFICATE_VERIFY_FAILED`. Never call `httpx` directly from a new module.
