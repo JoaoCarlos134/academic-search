@@ -41,6 +41,11 @@ SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
     - keywords=None explicito nos outros provedores (regra do CLAUDE.md).
     - Testes: request do OpenAlex pede keywords, chave fora do erro, engine,
       paths. 85 testes.
+[x] Retraction Watch com espelho: em 2026-12-04 a URL do Crossref Labs
+    respondia 503; download() tenta ela e depois a copia do proprio Crossref no
+    GitLab (mesmas colunas). So aceita a resposta se for o CSV (comeca com
+    "Record ID,"), para uma pagina de erro com 200 nao apagar um cache bom.
+    Verificado: 68,7 MB, 65.301 DOIs retratados. 87 testes.
     Pendente (nao bloqueia): Semantic Scholar sem chave devolve lista vazia no
     429 em vez de falhar, entao a interface nao avisa; IEEE index_terms e
     Scopus authkeywords poderiam preencher keywords.

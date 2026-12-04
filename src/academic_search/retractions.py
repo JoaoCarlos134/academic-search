@@ -18,6 +18,13 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 CSV_URL = "https://api.labs.crossref.org/data/retractionwatch"
+# Crossref's own copy of the same file. The labs URL above answered 503 on
+# 2026-12-04 while this one worked; tried in order, first good answer wins.
+MIRROR_URL = (
+    "https://gitlab.com/crossref/retraction-watch-data/-/raw/main/retraction_watch.csv"
+)
+CSV_URLS = (CSV_URL, MIRROR_URL)
+_HEADER = b"Record ID,"
 CACHE_FILE = data_dir() / "retractions_cache.csv"
 TTL = timedelta(days=7)
 
@@ -43,15 +50,29 @@ def cache_age_days() -> float | None:
 
 
 def download() -> int:
-    """Download the CSV synchronously. ~64 MB / 30-60s typical. Returns bytes."""
-    logger.info("Downloading Retraction Watch CSV from %s ...", CSV_URL)
-    r = http_get_sync(CSV_URL, timeout=120)
-    r.raise_for_status()
-    CACHE_FILE.write_bytes(r.content)
-    global _dois_set
-    _dois_set = None
-    logger.info("Saved %d bytes to %s", len(r.content), CACHE_FILE)
-    return len(r.content)
+    """Download the CSV synchronously. ~64 MB / 30-60s typical. Returns bytes.
+
+    Tries CSV_URLS in order. A response only counts if it is the CSV itself
+    (an error page served with 200 must not overwrite a good cache).
+    """
+    errors: list[str] = []
+    for url in CSV_URLS:
+        logger.info("Downloading Retraction Watch CSV from %s ...", url)
+        try:
+            r = http_get_sync(url, timeout=120)
+        except Exception as exc:
+            errors.append(f"{url}: {exc}")
+            continue
+        content = r.content.removeprefix(b"\xef\xbb\xbf")  # tolerate a UTF-8 BOM
+        if r.status_code != 200 or not content.startswith(_HEADER):
+            errors.append(f"{url}: HTTP {r.status_code}, not the CSV")
+            continue
+        CACHE_FILE.write_bytes(r.content)
+        global _dois_set
+        _dois_set = None
+        logger.info("Saved %d bytes to %s", len(r.content), CACHE_FILE)
+        return len(r.content)
+    raise RuntimeError("Retraction Watch download failed: " + "; ".join(errors))
 
 
 def _load_dois() -> set[str]:

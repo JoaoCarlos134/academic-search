@@ -78,3 +78,44 @@ class TestMarkRetracted:
         a = _art(None)
         retractions_mod.mark_retracted([a])
         assert a.retracted is None
+
+
+# ── download: primary URL, then Crossref's mirror ─────────────────────────────
+class _Resp:
+    def __init__(self, status, content):
+        self.status_code = status
+        self.content = content
+
+
+def _fake_get(answers, calls):
+    def get(url, timeout=15, **kw):
+        calls.append(url)
+        a = answers[url]
+        if isinstance(a, Exception):
+            raise a
+        return a
+    return get
+
+
+CSV = b"Record ID,OriginalPaperDOI\n1,10.1/x\n"
+
+
+def test_download_falls_back_to_mirror(retractions_mod, monkeypatch):
+    r = retractions_mod
+    calls = []
+    monkeypatch.setattr(r, "http_get_sync", _fake_get(
+        {r.CSV_URL: _Resp(503, b"<html>down</html>"), r.MIRROR_URL: _Resp(200, CSV)}, calls))
+    assert r.download() == len(CSV)
+    assert calls == [r.CSV_URL, r.MIRROR_URL]
+    assert r.CACHE_FILE.read_bytes() == CSV
+
+
+def test_error_page_with_200_does_not_overwrite_cache(retractions_mod, monkeypatch):
+    r = retractions_mod
+    r.CACHE_FILE.write_bytes(CSV)
+    monkeypatch.setattr(r, "http_get_sync", _fake_get(
+        {r.CSV_URL: _Resp(200, b"<html>maintenance</html>"),
+         r.MIRROR_URL: ConnectionError("offline")}, []))
+    with pytest.raises(RuntimeError, match="Retraction Watch download failed"):
+        r.download()
+    assert r.CACHE_FILE.read_bytes() == CSV  # old cache kept
