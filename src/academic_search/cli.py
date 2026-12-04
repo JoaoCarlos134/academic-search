@@ -11,13 +11,9 @@ from rich.table import Table
 
 import academic_search.cache as cache
 from academic_search import retractions
+from academic_search.engine import search_all
 from academic_search.models import Article
-from academic_search.providers.elsevier import search as elsevier_search
-from academic_search.providers.ieee import search as ieee_search
-from academic_search.providers.openalex import search as openalex_search
-from academic_search.providers.semanticscholar import search as semanticscholar_search
 from academic_search.ranking import score_articles
-from academic_search.utils import dedup_articles
 
 app = typer.Typer()
 console = Console()
@@ -96,31 +92,17 @@ def _apply_filters(
     return out
 
 
-_PROVIDER_NAMES = ("openalex", "elsevier", "ieee", "semanticscholar")
-
-
 async def _search_all(
     query: str,
     limit: int,
     sources: Optional[set[str]] = None,
 ) -> list[Article]:
-    """Call enabled providers concurrently. If `sources` is given, only those
-    providers are queried (pre-fetch filter — saves API quota)."""
-    fns = [openalex_search, elsevier_search, ieee_search, semanticscholar_search]
-    tasks, names = [], []
-    for name, fn in zip(_PROVIDER_NAMES, fns):
-        if sources is None or name in sources:
-            tasks.append(fn(query, limit))
-            names.append(name)
-
-    raw = await asyncio.gather(*tasks, return_exceptions=True)
-    articles: list[Article] = []
-    for name, result in zip(names, raw):
-        if isinstance(result, BaseException):
-            console.print(f"[yellow]Warning: provider {name} failed ({result}). Continuing without it.[/yellow]")
-            continue
-        articles.extend(result)
-    return dedup_articles(articles)
+    """Call enabled providers concurrently (see engine.search_all); failed
+    providers are reported and skipped."""
+    result = await search_all(query, limit, sources)
+    for name, err in result.failed.items():
+        console.print(f"[yellow]Warning: provider {name} failed ({err}). Continuing without it.[/yellow]")
+    return result.articles
 
 
 def _display_results(articles: list[Article]):

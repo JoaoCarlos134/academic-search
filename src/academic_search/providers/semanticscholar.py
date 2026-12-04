@@ -64,6 +64,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 is_oa=oa_pdf.get("url") is not None,
                 oa_url=oa_pdf.get("url"),
                 concepts=None,
+                keywords=None,  # OpenAlex only (see Article.keywords)
             )
         )
     return articles

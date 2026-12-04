@@ -67,6 +67,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 is_oa=_extract_oa(entry.get("openaccess")),
                 oa_url=None,
                 concepts=None,
+                keywords=None,  # OpenAlex only (see Article.keywords)
             )
         )
 

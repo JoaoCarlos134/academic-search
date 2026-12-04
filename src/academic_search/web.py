@@ -35,18 +35,11 @@ from academic_search.cache import (
     invalidate as cache_invalidate,
 )
 from academic_search.clustering import cluster_articles
+from academic_search.engine import search_all
 from academic_search.models import Article
-from academic_search.providers.elsevier import search as elsevier_search
-from academic_search.providers.ieee import search as ieee_search
-from academic_search.providers.openalex import search as openalex_search
-from academic_search.providers.semanticscholar import search as semanticscholar_search
 from academic_search.ranking import score_articles
-from academic_search.utils import dedup_articles
 
 # ── async orchestrator (same logic as cli.py) ─────────────────────────────────
-
-_PROVIDER_NAMES = ("openalex", "elsevier", "ieee", "semanticscholar")
-
 
 async def _search_all(
     query: str,
@@ -54,26 +47,8 @@ async def _search_all(
     sources: set[str] | None = None,
 ) -> tuple[list[Article], list[str], dict[str, str], int]:
     """Return (deduplicated articles, failed provider names, errors dict, total_raw_count)."""
-    _fns = [openalex_search, elsevier_search, ieee_search, semanticscholar_search]
-    tasks, names = [], []
-    for name, fn in zip(_PROVIDER_NAMES, _fns):
-        if sources is None or name in sources:
-            tasks.append(fn(query, limit))
-            names.append(name)
-
-    raw = await asyncio.gather(*tasks, return_exceptions=True)
-    articles: list[Article] = []
-    failed: list[str] = []
-    errors: dict[str, str] = {}
-    for name, result in zip(names, raw):
-        if isinstance(result, BaseException):
-            failed.append(name)
-            errors[name] = str(result)
-            logger.warning("[%s] provider failed: %s", name, result)
-            continue
-        articles.extend(result)
-    total_raw = len(articles)
-    return dedup_articles(articles), failed, errors, total_raw
+    result = await search_all(query, limit, sources)
+    return result.articles, list(result.failed), result.failed, result.total_raw
 
 
 def _fetch(

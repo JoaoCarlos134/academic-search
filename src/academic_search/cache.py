@@ -1,7 +1,6 @@
 import json
 import os
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from sqlalchemy import (
     Boolean,
@@ -21,9 +20,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Session
 
 from academic_search.models import Article
+from academic_search.paths import data_dir
 
 TTL = timedelta(hours=24)
-_DEFAULT_DB = Path(__file__).resolve().parents[2] / "academic_cache.db"
+_DEFAULT_DB = data_dir() / "academic_cache.db"
 _DB_PATH = os.getenv("CACHE_DB", str(_DEFAULT_DB))
 _engine = create_engine(f"sqlite:///{_DB_PATH}")
 

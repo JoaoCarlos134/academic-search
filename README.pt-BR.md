@@ -102,6 +102,7 @@ cp .env.example .env
 | `SEMANTIC_SCHOLAR_API_KEY` | Nao | https://www.semanticscholar.org/product/api — aumenta o rate limit |
 | `HTTPX_VERIFY_SSL` | Nao | Defina `false` atras de proxy corporativo com certificado self-signed |
 | `CACHE_DB` | Nao | Caminho alternativo do SQLite (default `academic_cache.db`) |
+| `ACADEMIC_SEARCH_HOME` | Nao | Pasta do cache e do arquivo do Retraction Watch. Default: a raiz do repo, ou `~/.academic-search` quando instalado como biblioteca |
 
 ### CLI
 
@@ -162,7 +163,7 @@ artigos retratados.
 cli.py / web.py
   └─ cache.get(query)              hit → retorna
                                    miss ↓
-  └─ _search_all()  ──┬─ openalex ─┐
+  └─ engine.search_all() ──┬─ openalex ─┐
                       ├─ elsevier ─┤ asyncio.gather (paralelo, falhas isoladas)
                       ├─ ieee ─────┤
                       └─ semantic ─┘

@@ -1,12 +1,14 @@
 import os
-from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
 
 from academic_search.models import Article
+from academic_search.paths import checkout_env_file
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+_env = checkout_env_file()
+if _env is not None:
+    load_dotenv(_env)
 
 _VERIFY_SSL = os.getenv("HTTPX_VERIFY_SSL", "true").lower() != "false"
 

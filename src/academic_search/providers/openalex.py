@@ -11,10 +11,14 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.openalex.org/works"
-EMAIL = os.getenv("OPENALEX_EMAIL", "")
-# Since Feb 2026 requests without a key share a small per-IP budget; a free
-# key (https://openalex.org/settings/api) gets its own. Needed for a public site.
-API_KEY = os.getenv("OPENALEX_API_KEY", "")
+# OPENALEX_EMAIL (polite pool) and OPENALEX_API_KEY are read at call time, so an
+# application that sets them after import (e.g. from its own secrets) is honoured.
+# Keyless requests share a small per-IP daily budget; a free key
+# (https://openalex.org/settings/api) gets its own. Needed for a public site.
+
+# The key travels in the query string, and httpx logs every request URL at
+# INFO. Keep that logger at WARNING so the key never reaches a log.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 _VENUE_TYPE_MAP = {
     "journal": "journal",
@@ -34,13 +38,18 @@ async def search(query: str, limit: int = 20) -> list[Article]:
             "open_access,concepts,keywords,id"
         ),
     }
-    if EMAIL:
-        params["mailto"] = EMAIL
-    if API_KEY:
-        params["api_key"] = API_KEY
+    email = os.getenv("OPENALEX_EMAIL", "")
+    api_key = os.getenv("OPENALEX_API_KEY", "")
+    if email:
+        params["mailto"] = email
+    if api_key:
+        params["api_key"] = api_key
 
     response = await http_get(BASE_URL, params=params)
-    response.raise_for_status()
+    if response.is_error:
+        # Not raise_for_status(): its message holds the full URL, key included,
+        # and callers show provider errors to users.
+        raise RuntimeError(f"OpenAlex HTTP {response.status_code}")
     data = response.json()
 
     articles = []

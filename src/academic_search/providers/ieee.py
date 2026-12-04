@@ -57,6 +57,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 is_oa=is_oa,
                 oa_url=html_url if is_oa else None,
                 concepts=_extract_concepts(entry.get("index_terms")),
+                keywords=None,  # OpenAlex only (see Article.keywords)
             )
         )
 

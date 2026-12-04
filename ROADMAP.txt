@@ -28,6 +28,22 @@ SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
 [x] OPENALEX_API_KEY opcional: desde fev/2026 requisicoes sem chave dividem
     uma cota diaria pequena por IP; um site publico precisa da chave propria.
     Buscas ja em cache de antes desta mudanca ficam sem keywords ate expirarem.
+[x] Correcoes da revisao (work-reviewer) antes de virar biblioteca:
+    - Chave do OpenAlex vazava: raise_for_status() poe a URL inteira (com
+      api_key) na mensagem, que o web.py mostra ao usuario e loga. Agora o erro
+      e so "OpenAlex HTTP <status>" e o logger do httpx fica em WARNING.
+      OPENALEX_EMAIL/OPENALEX_API_KEY lidos na chamada, nao no import.
+    - Instalado como biblioteca, parents[2] caia dentro do venv do outro
+      projeto (talvez somente leitura, some com o venv). paths.py: raiz do repo
+      num checkout, ~/.academic-search instalado, ACADEMIC_SEARCH_HOME manda.
+    - engine.py: search_all() unico (cli.py e web.py tinham copias) e
+      search() publico (busca + ranking + retratados) para o SciKeywordMap.
+    - keywords=None explicito nos outros provedores (regra do CLAUDE.md).
+    - Testes: request do OpenAlex pede keywords, chave fora do erro, engine,
+      paths. 85 testes.
+    Pendente (nao bloqueia): Semantic Scholar sem chave devolve lista vazia no
+    429 em vez de falhar, entao a interface nao avisa; IEEE index_terms e
+    Scopus authkeywords poderiam preencher keywords.
 
 ========================================
 SESSAO 2026-11-04 — CONCLUIDO

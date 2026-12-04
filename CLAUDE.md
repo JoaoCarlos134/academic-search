@@ -37,7 +37,7 @@ Python version is managed via `.python-version` (currently 3.14). Tests live in 
 
 Academic paper search engine with CLI and web (Streamlit) interfaces.
 
-**Data flow:** `cli.py` / `web.py` → `providers/*.py` (async fetch in parallel) → `ranking.py` (score) → display / export
+**Data flow:** `cli.py` / `web.py` / library users → `engine.py` → `providers/*.py` (async fetch in parallel) → `ranking.py` (score) → display / export
 
 **Entry points:**
 - CLI: `search` command (defined in `pyproject.toml` → `academic_search.cli:app`)
@@ -51,7 +51,7 @@ Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`,
 
 ### Providers (`src/academic_search/providers/`)
 
-Each provider is `async def search(query: str, limit: int) -> list[Article]`. All four run in parallel via `asyncio.gather` in `_search_all()`.
+Each provider is `async def search(query: str, limit: int) -> list[Article]`. All four run in parallel via `asyncio.gather` in `engine.search_all()`, the single orchestrator. `engine.search()` adds ranking and retraction flags and is the public API that SciKeywordMap installs and calls; keep its signature stable.
 
 | Provider | Status | Key required |
 |----------|--------|--------------|
@@ -64,7 +64,7 @@ Each provider is `async def search(query: str, limit: int) -> list[Article]`. Al
 
 **Elsevier note:** year filter uses `date.today().year + 2` to allow in-press articles.
 
-When adding a new provider: add it to `_search_all()` in both `cli.py` and `web.py`, and register its `source` string in `ranking.py`'s `SOURCE_WEIGHTS`.
+When adding a new provider: add it to `PROVIDERS` in `engine.py` (order = dedup priority), and register its `source` string in `ranking.py`'s `SOURCE_WEIGHTS`.
 
 **Limit semantics:** the `limit` (CLI `--limit` / web slider) caps the *final* ranked list — it is not a per-provider fetch size. Both orchestrators fetch `min(limit * 3, 100)` candidates per provider for ranking headroom. Keep this pipeline order: fetch → merge + dedup → rank → apply filters → truncate to `limit`.
 
@@ -109,7 +109,8 @@ Optional:
 - `OPENALEX_EMAIL` — joins the OpenAlex polite pool (better rate limits)
 - `OPENALEX_API_KEY` — optional free key; without it requests share a small per-IP daily budget
 - `HTTPX_VERIFY_SSL=false` — disable SSL verification for corporate proxies with self-signed certs
-- `CACHE_DB` — path for the SQLite cache file (default: `academic_cache.db`)
+- `CACHE_DB` — path for the SQLite cache file (default: `academic_cache.db` in the data folder)
+- `ACADEMIC_SEARCH_HOME` — data folder for the cache and Retraction Watch CSV. Default: the repo root in a checkout, `~/.academic-search` when installed as a library (`paths.py`); site-packages may be read-only and dies with the venv
 
 All outbound HTTP goes through `src/academic_search/utils.py`: `http_get()` (async, used by every
 provider) and `http_get_sync()` (blocking, used by the Retraction Watch download).

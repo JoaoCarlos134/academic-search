@@ -7,9 +7,9 @@ are O(1) on a normalized-DOI set held in memory.
 import csv
 import logging
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import TYPE_CHECKING
 
+from academic_search.paths import data_dir
 from academic_search.utils import _normalize_doi, http_get_sync
 
 if TYPE_CHECKING:
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 CSV_URL = "https://api.labs.crossref.org/data/retractionwatch"
-CACHE_FILE = Path(__file__).resolve().parents[2] / "retractions_cache.csv"
+CACHE_FILE = data_dir() / "retractions_cache.csv"
 TTL = timedelta(days=7)
 
 _dois_set: set[str] | None = None

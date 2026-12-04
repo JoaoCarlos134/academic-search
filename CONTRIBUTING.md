@@ -9,6 +9,8 @@ it, see the [README](README.md).
 academic-search/
 ├── src/
 │   └── academic_search/   # the package (src layout; importable as `academic_search`)
+│       ├── engine.py          # search() / search_all(): the public API (CLI, web, SciKeywordMap)
+│       ├── paths.py           # data folder: repo root in a checkout, ~/.academic-search installed
 │       ├── cli.py             # CLI entry point (Typer)
 │       ├── web.py             # Web entry point (Streamlit)
 │       ├── models.py          # Article dataclass — the single shared model
@@ -22,7 +24,7 @@ academic-search/
 │           ├── elsevier.py        # Scopus Search API
 │           ├── ieee.py            # IEEE Xplore API
 │           └── semanticscholar.py # Semantic Scholar Graph API
-├── tests/                 # pytest, 74 tests
+├── tests/                 # pytest, 85 tests
 ├── docs/screenshots/      # README images
 ├── pyproject.toml         # deps + scripts (search, academic-web)
 ├── ROADMAP.txt            # open items and change history
@@ -50,7 +52,7 @@ academic-search/
 user → cli.py / web.py
      → cache.get(query)          hit? return directly
                                  miss ↓
-     → _search_all()   → providers/*.py   (concurrent, asyncio.gather)
+     → engine.search_all() → providers/*.py   (concurrent, asyncio.gather)
                        → dedup_articles()  (utils.py)
                        → score_articles()  (ranking.py)
                        → mark_retracted()  (retractions.py, optional)
@@ -111,7 +113,7 @@ uv add <package>     # never `pip install`
 ## Adding a provider
 
 1. Create `src/academic_search/providers/new.py` with `async def search(query, limit) -> list[Article]`.
-2. Register it in `_search_all()` in **both** `src/academic_search/cli.py` and `src/academic_search/web.py`.
+2. Register it in `PROVIDERS` in `src/academic_search/engine.py` (order = which copy survives deduplication).
 3. Add `"new"` to `_PROVIDER_NAMES` in both files.
 4. Add it to `SOURCE_WEIGHTS` in `src/academic_search/ranking.py`.
 5. Add it to `_ALL_SOURCES` in `src/academic_search/web.py` (the UI filter).
