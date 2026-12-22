@@ -83,7 +83,7 @@ Model is lazy-loaded on first use; if `sentence-transformers` is not installed o
 
 ### Cache (`src/academic_search/cache.py`)
 
-SQLite via SQLAlchemy. TTL 24h, keyed by `query` string plus the set of sources (column `sources`, sorted names). Rows from before that column have `NULL` there and are never served to the CLI or web app: which sources produced them is unknown. Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
+SQLite via SQLAlchemy. TTL 24h, keyed by `query` string plus the set of sources (column `sources`, sorted names). Rows from before that column have `NULL` there and are never served to the CLI or web app: which sources produced them is unknown. After a partial failure the CLI and web app store the result under the sources that answered only, so the next full search retries the failed one; the cost is that the full search is not served from cache while a source keeps failing (AS-16). Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
 
 ### Web interface (`src/academic_search/web.py`)
 

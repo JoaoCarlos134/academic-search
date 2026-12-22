@@ -48,9 +48,13 @@ def main(
         # Fetch more candidates than needed so ranking has room to work,
         # then truncate to `limit` after filters (parity with web.py).
         fetch_limit = min(limit * 3, 100)
-        articles = asyncio.run(_search_all(query, fetch_limit, sources=active_sources))
+        articles, failed = asyncio.run(
+            _search_all(query, fetch_limit, sources=active_sources)
+        )
         ranked = score_articles(articles, query)
-        cache.store(query, ranked, sources=active_sources)
+        # Cached under the sources that answered, so the next search asks the
+        # failed ones again.
+        cache.store(query, ranked, sources=active_sources - set(failed))
 
     n_retracted = retractions.mark_retracted(ranked)
     if n_retracted:
@@ -94,13 +98,13 @@ async def _search_all(
     query: str,
     limit: int,
     sources: Optional[set[str]] = None,
-) -> list[Article]:
+) -> tuple[list[Article], list[str]]:
     """Call enabled providers concurrently (see engine.search_all); failed
-    providers are reported and skipped."""
+    providers are reported and skipped. Returns (articles, failed names)."""
     result = await engine.search_all(query, limit, sources)
     for name, err in result.failed.items():
         console.print(f"[yellow]Warning: provider {name} failed ({err}). Continuing without it.[/yellow]")
-    return result.articles
+    return result.articles, list(result.failed)
 
 
 def _display_results(articles: list[Article]):

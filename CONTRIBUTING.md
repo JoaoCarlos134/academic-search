@@ -56,7 +56,7 @@ user → cli.py / web.py
                        → dedup_articles()  (utils.py)
                        → score_articles()  (ranking.py)
                        → mark_retracted()  (retractions.py, optional)
-                       → cache.store()
+                       → cache.store()     under the sources that answered
      → cluster_articles()        (clustering.py, optional)
      → render / export
 ```

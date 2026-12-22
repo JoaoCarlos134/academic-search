@@ -10,11 +10,6 @@ O ID não muda e não é reaproveitado; use-o na mensagem do commit.
 
 O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: AS-05, AS-06 e AS-08 aparecem lá também.
 
-### Agora (em andamento ou primeiro da fila, até 3)
-
-- [ ] **AS-03** · P2 · **Resultado parcial fica 24 h no cache.** Se uma base falha, o que veio das outras é guardado como se
-  fosse a busca completa (`cli.py:53`, `web.py:75`). Reproduzido em 2026-12-21.
-
 ### Erros
 
 - [ ] **AS-04** · P2 · **Artigo oculto sem DOI volta na próxima sessão.** `_hide_key` usa `hash()`, que muda a cada processo
@@ -29,6 +24,14 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
   `:54`). Atrás de um proxy isso entrega as chaves a quem estiver no meio. Decidir: exigir `HTTPX_VERIFY_SSL=false`
   em vez de cair sozinho.
 - [ ] **AS-08** · P3 · `_embedding_cache` cresce sem limite num processo que fica ligado (`ranking.py:33`).
+- [ ] **AS-15** · P3 · Uma busca que traz menos que o mínimo pedido nunca é lida do cache e gasta cota a cada
+  clique. Na página o mínimo é `min(3 x limite, 100)` (`web.py:66`); na linha de comando é o limite
+  (`cli.py:43`). Só Elsevier (teto de 25) com limite 9 ou mais cai sempre nisso na página. Reproduzido
+  em 2026-12-22 na página, com um provedor falso de 20 artigos; na linha de comando, lido, não rodado. Pronto
+  quando: repetir a busca não chamar a API.
+- [ ] **AS-16** · P2 · Enquanto uma fonte falha, a busca com todas nunca vem do cache: cada repetição consulta de
+  novo as que responderam e gasta cota (`cli.py`, `web.py`, chave do `cache.store`). Reproduzido em 2026-12-22
+  com provedores falsos. Decidir: aceitar, ou só tentar de novo a fonte que falhou depois de alguns minutos.
 
 ### Depois
 
@@ -46,6 +49,10 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-03**: um resultado parcial é guardado só sob as fontes que responderam. A busca seguinte
+  com todas consulta de novo a que falhou, e o termo continua nas buscas recentes. Custo: enquanto uma fonte
+  falha, a busca com todas não vem do cache (AS-16). Rejeitado: não guardar nada, o que também tiraria o termo
+  das buscas recentes e a busca só nas fontes que responderam.
 - [x] 2026-12-22 — **AS-02**: o erro do IEEE é só `IEEE HTTP <status>` e o logger do httpx fica em WARNING, como
   no OpenAlex.
 - [x] 2026-12-22 — **AS-01**: as fontes entram na chave do cache (coluna `sources`). Entradas gravadas antes não

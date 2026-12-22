@@ -85,3 +85,27 @@ def test_each_source_set_keeps_its_own_cache_entry(fake):
 def test_cli_without_source_shares_the_cache_with_all_sources_on_the_web(fake):
     fake.cli()
     assert fake.web() == (set(_SOURCES), True, [])
+
+
+# ── AS-03: a partial result is not reused as the complete one ──────────────
+
+
+def test_cli_retries_a_source_that_failed(fake):
+    fake.down.add("semanticscholar")
+    fake.cli()
+    fake.down.clear()
+    fake.cli()
+    assert fake.calls == list(_SOURCES)
+
+
+def test_web_retries_a_source_that_failed(fake):
+    fake.down.add("semanticscholar")
+    assert fake.web() == ({"openalex"}, False, ["semanticscholar"])
+    fake.down.clear()
+    assert fake.web() == (set(_SOURCES), False, [])
+
+
+def test_partial_result_is_cached_for_the_sources_that_answered(fake):
+    fake.down.add("semanticscholar")
+    fake.web()
+    assert fake.web("openalex") == ({"openalex"}, True, [])

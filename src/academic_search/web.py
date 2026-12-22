@@ -72,7 +72,9 @@ def _fetch(
     )
     ranked = score_articles(articles, query)
     retractions.mark_retracted(ranked)
-    cache.store(query, ranked, sources=sources)
+    # Cached under the sources that answered, so the next search asks the
+    # failed ones again.
+    cache.store(query, ranked, sources=sources - set(failed))
     return ranked, False, failed, errors, total_raw, len(ranked)
 
 
