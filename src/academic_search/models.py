@@ -35,6 +35,9 @@ class Article:
     # SciKeywordMap builds its keyword map from these.
     keywords: list[str] | None = None
     retracted: bool | None = None       # None = not checked; True = retracted (Retraction Watch)
+    # What each ranking component contributed to `score`; they add up to it.
+    # Keys: similarity, recency, source, citations. None = not ranked.
+    score_parts: dict[str, float] | None = None
 
     def __hash__(self):
         return hash(_norm_doi(self.doi) or (self.title or ""))

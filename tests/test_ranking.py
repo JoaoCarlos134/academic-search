@@ -1,10 +1,12 @@
 import pytest
 
+from academic_search import ranking
 from academic_search.models import Article
 from academic_search.ranking import (
     _keyword_similarity,
     _normalize_citations,
     _recency_score,
+    current_year,
     score_articles,
 )
 
@@ -50,8 +52,7 @@ class TestKeywordSimilarity:
 
 class TestRecencyScore:
     def test_current_year_high(self):
-        from academic_search.ranking import CURRENT_YEAR
-        score = _recency_score(CURRENT_YEAR)
+        score = _recency_score(current_year())
         assert score == pytest.approx(1.0)
 
     def test_old_paper_low(self):
@@ -102,9 +103,51 @@ class TestScoreArticles:
         assert len(result) == 2
 
     def test_recent_paper_not_penalized(self):
-        from academic_search.ranking import CURRENT_YEAR
-        recent = _art("deep learning", year=CURRENT_YEAR, citations=0)
-        old = _art("deep learning", year=CURRENT_YEAR - 10, citations=1000)
+        recent = _art("deep learning", year=current_year(), citations=0)
+        old = _art("deep learning", year=current_year() - 10, citations=1000)
         result = score_articles([recent, old], "deep learning")
         # recent with 0 citations should still score reasonably — just checking no crash
         assert len(result) == 2
+
+
+# -- AS-06: in-press papers ----------------------------------------------------
+
+
+def test_next_year_is_not_more_recent_than_this_year():
+    assert _recency_score(current_year() + 1) == pytest.approx(1.0)
+    assert score_articles([_art(year=current_year() + 2)], "paper")[0].score <= 1.0
+
+
+# -- score parts ----------------------------------------------------------------
+
+
+def test_the_four_parts_add_up_to_the_score():
+    arts = score_articles([_art("a b", citations=10), _art("c", year=2000)], "a b")
+    for a in arts:
+        assert set(a.score_parts) == {"similarity", "recency", "source", "citations"}
+        assert sum(a.score_parts.values()) == pytest.approx(a.score)
+
+
+# -- AS-08: bounded embedding cache ---------------------------------------------
+
+
+class _FakeModel:
+    def encode(self, texts, convert_to_tensor=True):
+        import torch
+
+        return torch.ones(len(texts), 4)
+
+    def similarity(self, a, b):
+        return float((a * b).sum() / 4)
+
+
+def test_embedding_cache_is_bounded_and_one_call_survives_eviction(monkeypatch):
+    from academic_search import cache
+
+    monkeypatch.setattr(ranking, "EMBEDDING_CACHE_MAX", 3)
+    monkeypatch.setattr(ranking, "_embedding_cache", type(ranking._embedding_cache)())
+    monkeypatch.setattr(cache, "get_embeddings_batch", lambda keys: {})
+    monkeypatch.setattr(cache, "store_embeddings_batch", lambda items: None)
+    arts = [_art(f"paper {i}") for i in range(10)]
+    assert len(ranking._embedding_similarity(arts, "q", _FakeModel())) == 10
+    assert len(ranking._embedding_cache) == 3

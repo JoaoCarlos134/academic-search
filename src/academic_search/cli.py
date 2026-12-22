@@ -1,6 +1,4 @@
 import asyncio
-import csv
-import re
 from enum import Enum
 from pathlib import Path
 from typing import Optional
@@ -11,6 +9,7 @@ from rich.table import Table
 
 import academic_search.cache as cache
 from academic_search import engine, retractions
+from academic_search.export import to_bibtex, to_csv
 from academic_search.models import Article
 from academic_search.ranking import score_articles
 
@@ -65,9 +64,9 @@ def main(
 
     if output:
         if fmt == Format.bibtex:
-            _write_bibtex(results, output)
+            output.write_text(to_bibtex(results), encoding="utf-8")
         else:
-            _write_csv(results, output)
+            output.write_bytes(to_csv(results))
         console.print(f"[green]Saved to {output}[/green]")
     else:
         _display_results(results)
@@ -137,51 +136,6 @@ def _display_results(articles: list[Article]):
 
     console.print(table)
     console.print(f"\n[green]{len(articles)} article(s) found.[/green]\n")
-
-
-def _write_csv(articles: list[Article], path: Path):
-    with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(
-            f,
-            fieldnames=["title", "year", "doi", "venue", "authors", "citations", "score", "source", "url"],
-        )
-        writer.writeheader()
-        for a in articles:
-            writer.writerow({
-                "title": a.title,
-                "year": a.year or "",
-                "doi": a.doi or "",
-                "venue": a.venue or "",
-                "authors": "; ".join(a.authors),
-                "citations": a.citations,
-                "score": f"{a.score:.4f}",
-                "source": a.source,
-                "url": a.url or "",
-            })
-
-
-def _write_bibtex(articles: list[Article], path: Path):
-    with path.open("w", encoding="utf-8") as f:
-        for a in articles:
-            key = _bibtex_key(a)
-            authors = " and ".join(a.authors) if a.authors else "Unknown"
-            f.write(f"@article{{{key},\n")
-            f.write(f"  title   = {{{a.title}}},\n")
-            f.write(f"  author  = {{{authors}}},\n")
-            if a.year:
-                f.write(f"  year    = {{{a.year}}},\n")
-            if a.doi:
-                f.write(f"  doi     = {{{a.doi}}},\n")
-            if a.venue:
-                f.write(f"  journal = {{{a.venue}}},\n")
-            f.write("}\n\n")
-
-
-def _bibtex_key(article: Article) -> str:
-    first_author = article.authors[0].split()[-1] if article.authors else "unknown"
-    first_word = re.sub(r"[^a-zA-Z]", "", (article.title or "").split()[0]) if article.title else "untitled"
-    year = article.year or "0000"
-    return f"{first_author.lower()}{year}{first_word.lower()}"
 
 
 @app.command("clear-cache")

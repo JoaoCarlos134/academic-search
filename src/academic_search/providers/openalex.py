@@ -74,6 +74,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 oa_url=oa.get("oa_url"),
                 concepts=_extract_concepts(work.get("concepts", [])),
                 keywords=_extract_keywords(work.get("keywords") or []),
+                score_parts=None,  # set by ranking
             )
         )
 
@@ -91,11 +92,12 @@ def _reconstruct_abstract(inverted: Optional[dict]) -> Optional[str]:
 
 
 def _extract_authors(authorships: list) -> list[str]:
+    # All of them (the API sends at most 100): a reference export needs them.
     return [
         a["author"]["display_name"]
         for a in authorships
         if a.get("author", {}).get("display_name")
-    ][:5]
+    ]
 
 
 def _extract_venue_name(location: dict) -> Optional[str]:

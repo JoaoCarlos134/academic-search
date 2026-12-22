@@ -1,9 +1,6 @@
 import asyncio
-import csv
 import hashlib
-import io
 import logging
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -18,8 +15,6 @@ if _project_root not in sys.path:
 
 import httpx
 import streamlit as st
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
 
 import academic_search.cache as cache
 from academic_search import engine, retractions
@@ -36,6 +31,14 @@ from academic_search.cache import (
     invalidate as cache_invalidate,
 )
 from academic_search.clustering import cluster_articles
+from academic_search.export import (
+    article_link,
+    to_bibtex,
+    to_csv,
+    to_ris,
+    to_tsv,
+    to_xlsx,
+)
 from academic_search.models import Article
 from academic_search.ranking import score_articles
 
@@ -77,155 +80,6 @@ def _fetch(
     # failed ones again.
     cache.store(query, ranked, sources=sources - set(failed))
     return ranked, False, failed, errors, total_raw, len(ranked)
-
-
-# ── shared field helpers ───────────────────────────────────────────────────────
-
-def _article_link(article: Article) -> str:
-    """Canonical URL: DOI -> oa_url -> empty."""
-    if article.doi:
-        doi = article.doi
-        return doi if doi.startswith("http") else f"https://doi.org/{doi}"
-    return article.oa_url or ""
-
-
-def _author_str(article: Article) -> str:
-    """First author; 'et al.' when there is more than one."""
-    if not article.authors:
-        return ""
-    if len(article.authors) == 1:
-        return article.authors[0]
-    return f"{article.authors[0]} et al."
-
-
-def _content_str(article: Article) -> str:
-    """Abstract truncated to 300 characters."""
-    if not article.abstract:
-        return ""
-    if len(article.abstract) <= 300:
-        return article.abstract
-    return article.abstract[:300] + "..."
-
-
-# ── export helpers ────────────────────────────────────────────────────────────
-
-def _to_csv_bytes(articles: list[Article]) -> bytes:
-    buf = io.StringIO()
-    writer = csv.DictWriter(
-        buf,
-        fieldnames=["title", "year", "doi", "venue", "authors", "citations", "score", "source", "url"],
-    )
-    writer.writeheader()
-    for a in articles:
-        writer.writerow({
-            "title": a.title,
-            "year": a.year or "",
-            "doi": a.doi or "",
-            "venue": a.venue or "",
-            "authors": "; ".join(a.authors),
-            "citations": a.citations,
-            "score": f"{a.score:.4f}",
-            "source": a.source,
-            "url": a.url or "",
-        })
-    return buf.getvalue().encode("utf-8")
-
-
-def _tsv_clean(value) -> str:
-    """Replace tab/newline chars so a single field never breaks the row layout."""
-    if value is None:
-        return ""
-    s = str(value)
-    return s.replace("\t", " ").replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
-
-
-def _bib_escape(s: str) -> str:
-    """Escape & and % which unconditionally break .bib parsing when unescaped."""
-    return s.replace("&", r"\&").replace("%", r"\%")
-
-
-# ── export: Export tab (spreadsheet format) ────────────────────────────────────
-
-_REF_HEADERS = ["Journal", "Author", "Year", "Content", "Title", "Link"]
-
-
-def _ref_row(article: Article) -> list:
-    return [
-        article.venue or "",
-        _author_str(article),
-        article.year if article.year else "",
-        _content_str(article),
-        article.title or "",
-        _article_link(article),
-    ]
-
-
-def _to_ref_tsv(articles: list[Article]) -> str:
-    lines = ["\t".join(_tsv_clean(v) for v in _ref_row(a)) for a in articles]
-    return "\n".join(lines)
-
-
-def _to_ref_xlsx(articles: list[Article]) -> bytes:
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "References"
-
-    bold = Font(bold=True)
-    gray = PatternFill(fill_type="solid", fgColor="D9D9D9")
-    wrap = Alignment(wrap_text=True)
-
-    for col, header in enumerate(_REF_HEADERS, 1):
-        cell = ws.cell(row=1, column=col, value=header)
-        cell.font = bold
-        cell.fill = gray
-
-    for row_idx, a in enumerate(articles, 2):
-        for col_idx, value in enumerate(_ref_row(a), 1):
-            cell = ws.cell(row=row_idx, column=col_idx, value=value)
-            if col_idx in (4, 5):  # Content, Title
-                cell.alignment = wrap
-
-    col_widths = [20, 25, 8, 50, 45, 40]
-    for col_idx, width in enumerate(col_widths, 1):
-        ws.column_dimensions[ws.cell(row=1, column=col_idx).column_letter].width = width
-
-    buf = io.BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
-
-
-def _export_bibtex_key(article: Article) -> str:
-    surname = article.authors[0].split()[-1].capitalize() if article.authors else "Unknown"
-    first_word = (
-        re.sub(r"[^a-zA-Z]", "", (article.title or "").split()[0]).capitalize()
-        if article.title else "Untitled"
-    )
-    return f"{surname}{article.year or '0000'}{first_word}"
-
-
-def _to_export_bibtex(articles: list[Article]) -> str:
-    buf = io.StringIO()
-    for a in articles:
-        key = _export_bibtex_key(a)
-        authors = _bib_escape(" and ".join(a.authors)) if a.authors else "Unknown"
-        link = _article_link(a)
-        buf.write(f"@article{{{key},\n")
-        buf.write(f"  author   = {{{authors}}},\n")
-        buf.write(f"  title    = {{{_bib_escape(a.title or '')}}},\n")
-        if a.venue:
-            buf.write(f"  journal  = {{{_bib_escape(a.venue)}}},\n")
-        if a.year:
-            buf.write(f"  year     = {{{a.year}}},\n")
-        if a.doi:
-            buf.write(f"  doi      = {{{a.doi}}},\n")
-        if link:
-            buf.write(f"  url      = {{{link}}},\n")
-        if a.abstract:
-            buf.write(f"  abstract = {{{_bib_escape(a.abstract)}}},\n")
-        if a.citations:
-            buf.write(f"  note     = {{Cited by: {a.citations}}},\n")
-        buf.write("}\n\n")
-    return buf.getvalue()
 
 
 # ── selection helpers ─────────────────────────────────────────────────────────
@@ -509,7 +363,7 @@ def _app() -> None:
                     with export_col:
                         st.download_button(
                             label="Export CSV",
-                            data=_to_csv_bytes(sliced),
+                            data=to_csv(sliced),
                             file_name="results.csv",
                             mime="text/csv",
                             use_container_width=True,
@@ -545,7 +399,7 @@ def _app() -> None:
                                 title_col, sel_col, hide_col = st.columns([6, 2, 1])
                                 with title_col:
                                     title = a.title or "(untitled)"
-                                    link = _article_link(a)
+                                    link = article_link(a)
                                     prefix = ":red[**[RETRACTED]**] " if a.retracted else ""
                                     if link:
                                         st.markdown(f"{prefix}**{i}. [{title}]({link})**")
@@ -573,7 +427,7 @@ def _app() -> None:
                                 left, right = st.columns([3, 1])
                                 with left:
                                     if a.authors:
-                                        st.caption(", ".join(a.authors))
+                                        st.caption(", ".join(a.authors[:5]) + (" et al." if len(a.authors) > 5 else ""))
                                     meta = " | ".join(filter(None, [a.venue, str(a.year) if a.year else None]))
                                     if meta:
                                         st.caption(meta)
@@ -601,7 +455,7 @@ def _app() -> None:
                         st.divider()
                         st.info(
                             f"{len(st.session_state.selected)} article(s) selected. "
-                            "Go to the **Export** tab to download as TSV, xlsx or BibTeX."
+                            "Go to the **Export** tab to download as TSV, xlsx, BibTeX or RIS."
                         )
 
     # ── Export tab ──────────────────────────────────────────────────────────
@@ -626,6 +480,7 @@ def _app() -> None:
                     "TSV for Excel (paste straight into a sheet)",
                     ".xlsx file (direct download)",
                     "BibTeX for Overleaf (.bib)",
+                    "RIS for Zotero and Mendeley (.ris)",
                 ],
             )
 
@@ -641,7 +496,7 @@ def _app() -> None:
                 st.write("Copy the text below and paste it into the first empty row of your sheet")
                 st.text_area(
                     label="TSV to paste into a spreadsheet",
-                    value=_to_ref_tsv(selected_list),
+                    value=to_tsv(selected_list),
                     height=200,
                     key="tsv_output",
                     label_visibility="collapsed",
@@ -658,7 +513,7 @@ def _app() -> None:
             elif fmt == ".xlsx file (direct download)":
                 xlsx_clicked = st.download_button(
                     label="Download .xlsx",
-                    data=_to_ref_xlsx(selected_list),
+                    data=to_xlsx(selected_list),
                     file_name="academic_references.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 )
@@ -666,8 +521,19 @@ def _app() -> None:
                     _do_hide_selected()
                     st.rerun()
 
+            elif fmt == "RIS for Zotero and Mendeley (.ris)":
+                ris_clicked = st.download_button(
+                    label="Download references.ris",
+                    data=to_ris(selected_list).encode("utf-8"),
+                    file_name="references.ris",
+                    mime="application/x-research-info-systems",
+                )
+                if ris_clicked and hide_after:
+                    _do_hide_selected()
+                    st.rerun()
+
             else:  # BibTeX
-                bib = _to_export_bibtex(selected_list)
+                bib = to_bibtex(selected_list)
                 st.write("Copy and paste into your .bib file in Overleaf or Zotero")
                 st.code(bib, language=None)
                 bib_clicked = st.download_button(

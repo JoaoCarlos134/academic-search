@@ -10,7 +10,7 @@ retornam e ranqueia o resto por uma combinacao ponderada de similaridade
 semantica, recencia, autoridade da fonte e numero de citacoes — com artigos
 retratados sinalizados automaticamente contra a base do Retraction Watch.
 
-Funciona como CLI ou app web (Streamlit). Exporta para CSV, TSV, xlsx e BibTeX.
+Funciona como CLI ou app web (Streamlit). Exporta para CSV, TSV, xlsx, BibTeX e RIS.
 
 ![Interface de busca com resultados ranqueados](docs/screenshots/01-search-overview.jpg)
 
@@ -151,7 +151,7 @@ Abre `http://localhost:8501`. Tres abas (rotulos em ingles na interface):
   publicacao, OA, agrupamento por topico), atalhos de buscas recentes, botao
   "Refresh" para invalidar o cache e cards ranqueados com selecionar/ocultar.
 - **Export** (Exportar) — tudo o que foi selecionado na aba Search, como TSV
-  (colar no Excel), .xlsx ou BibTeX (Overleaf / Zotero).
+  (colar no Excel), .xlsx, BibTeX (Overleaf) ou RIS (Zotero / Mendeley).
 - **Hidden** (Ocultos) — restaurar artigos que voce escolheu nao ver de novo.
 
 A sidebar tem o painel do Retraction Watch para baixar e atualizar a base de

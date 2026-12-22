@@ -34,6 +34,7 @@ def test_only_chosen_sources_are_queried_and_duplicates_removed(monkeypatch):
     assert {c[0] for c in calls} == {"openalex", "semanticscholar"}
     assert [a.title for a in r.articles] == ["A", "B"]  # first copy wins
     assert r.total_raw == 3 and r.failed == {}
+    assert r.counts == {"openalex": 2, "semanticscholar": 1}
 
 
 def test_failed_provider_is_reported_not_fatal(monkeypatch):

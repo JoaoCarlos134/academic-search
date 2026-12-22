@@ -65,6 +65,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 oa_url=html_url if is_oa else None,
                 concepts=_extract_concepts(entry.get("index_terms")),
                 keywords=None,  # OpenAlex only (see Article.keywords)
+                score_parts=None,  # set by ranking
             )
         )
 
@@ -87,7 +88,7 @@ def _extract_authors(authors_block: Optional[dict]) -> list[str]:
         a["full_name"]
         for a in authors_block.get("authors", [])
         if a.get("full_name")
-    ][:5]
+    ]
 
 
 def _extract_venue_type(content_type: Optional[str]) -> str:

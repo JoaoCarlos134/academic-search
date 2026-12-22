@@ -12,6 +12,7 @@ def _art(doi, title="T", source="openalex", citations=0):
         url=f"https://doi.org/{doi}", citations=citations,
         score=0.5, venue_type="journal", publisher=None,
         is_oa=True, oa_url=None, concepts=["ML"], keywords=["keyword map"],
+        score_parts={"similarity": 0.3, "recency": 0.2},
     )
 
 
@@ -48,6 +49,7 @@ class TestCacheStoreGet:
         assert result[0].is_oa is True
         assert result[0].concepts == ["ML"]
         assert result[0].keywords == ["keyword map"]
+        assert result[0].score_parts == {"similarity": 0.3, "recency": 0.2}
 
     def test_store_overwrites_previous(self, db):
         db.store("q", [_art("10.1/old")])

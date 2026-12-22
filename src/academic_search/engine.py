@@ -37,6 +37,7 @@ class SearchResult:
     articles: list[Article]
     failed: dict[str, str] = field(default_factory=dict)
     total_raw: int = 0  # before deduplication
+    counts: dict[str, int] = field(default_factory=dict)  # records per provider
 
 
 async def search_all(
@@ -53,13 +54,15 @@ async def search_all(
     )
     articles: list[Article] = []
     failed: dict[str, str] = {}
+    counts: dict[str, int] = {}
     for name, result in zip(names, raw):
         if isinstance(result, BaseException):
             failed[name] = str(result)
             logger.warning("[%s] provider failed: %s", name, result)
             continue
+        counts[name] = len(result)
         articles.extend(result)
-    return SearchResult(dedup_articles(articles), failed, len(articles))
+    return SearchResult(dedup_articles(articles), failed, len(articles), counts)
 
 
 def search(

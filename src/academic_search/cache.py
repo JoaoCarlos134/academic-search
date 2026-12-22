@@ -60,6 +60,7 @@ class _CachedArticle(_Base):
     oa_url = Column(String, nullable=True)
     concepts = Column(Text, nullable=True)  # JSON-encoded list[str] | None
     keywords = Column(Text, nullable=True)  # JSON-encoded list[str] | None
+    score_parts = Column(Text, nullable=True)  # JSON-encoded dict | None
     retracted = Column(Boolean, nullable=True)
     # Sorted provider names that produced the entry; NULL in older cache files.
     sources = Column(String, nullable=True)
@@ -94,6 +95,7 @@ _EXTRA_COLS = {
     "keywords": "TEXT",
     "retracted": "BOOLEAN",
     "sources": "VARCHAR",
+    "score_parts": "TEXT",
 }
 
 
@@ -262,6 +264,7 @@ def store(
                     concepts=json.dumps(article.concepts) if article.concepts is not None else None,
                     keywords=json.dumps(article.keywords) if article.keywords is not None else None,
                     retracted=article.retracted,
+                    score_parts=json.dumps(article.score_parts) if article.score_parts is not None else None,
                 )
             )
         session.commit()
@@ -313,4 +316,5 @@ def _to_article(row: _CachedArticle) -> Article:
         concepts=json.loads(row.concepts) if row.concepts is not None else None,
         keywords=json.loads(row.keywords) if row.keywords is not None else None,
         retracted=row.retracted,
+        score_parts=json.loads(row.score_parts) if row.score_parts is not None else None,
     )

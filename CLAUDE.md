@@ -47,11 +47,19 @@ Academic paper search engine with CLI and web (Streamlit) interfaces.
 
 `Article` is the single shared dataclass all providers must produce. Deduplication uses DOI when available, falling back to title.
 
-Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`, `citations`, `score`, `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts`, `keywords` (OpenAlex only, used by SciKeywordMap), `retracted`.
+Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`, `citations`, `score`, `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts`, `keywords` (OpenAlex only, used by SciKeywordMap), `retracted`, `score_parts` (set by ranking: what each of the four
+components added; they sum to `score`). `authors` keeps the full list; only the screen shortens it.
+
+### Exports (`src/academic_search/export.py`)
+
+`to_bibtex`, `to_ris`, `to_csv`, `to_tsv`, `to_xlsx` and `article_link`, with no UI dependency: the CLI, the web app
+and SciKeywordMap use the same functions. Text from a provider is untrusted: BibTeX escapes it and spreadsheets get a
+leading quote on anything that starts like a formula.
 
 ### Providers (`src/academic_search/providers/`)
 
-Each provider is `async def search(query: str, limit: int) -> list[Article]`. All four run in parallel via `asyncio.gather` in `engine.search_all()`, the single orchestrator. `engine.search()` adds ranking and retraction flags and is the public API that SciKeywordMap installs and calls; keep its signature stable.
+Each provider is `async def search(query: str, limit: int) -> list[Article]`. All four run in parallel via `asyncio.gather` in `engine.search_all()`, the single orchestrator. `engine.search()` adds ranking and retraction flags and is the public API that SciKeywordMap installs and calls; keep its signature stable. Its result also carries `failed`, `total_raw` and `counts` (records per provider, before
+dedup).
 
 | Provider | Status | Key required |
 |----------|--------|--------------|
@@ -95,7 +103,7 @@ Streamlit single-page app (tabs: **Search**, **Export**, **Hidden**). All UI str
 - `query_input` is widget-bound: never assign to it after the `st.text_input` is created. The recent-search buttons mutate it via an `on_click` callback (`_set_query_from_recent`), which runs before widgets instantiate.
 - Provider failures are surfaced regardless of result count, so a full outage never looks like "no results for your filters".
 
-Current features: search form with filters (year range, source, venue type, Open Access), recent-search shortcuts, optional topic clustering, ranked result cards with `st.expander("Details")`, per-card checkbox selection and hide, retraction flagging, CSV export of the shown results, an **Export** tab (TSV / xlsx / BibTeX), and a **Hidden** tab to restore hidden articles. The slider caps the displayed list.
+Current features: search form with filters (year range, source, venue type, Open Access), recent-search shortcuts, optional topic clustering, ranked result cards with `st.expander("Details")`, per-card checkbox selection and hide, retraction flagging, CSV export of the shown results, an **Export** tab (TSV / xlsx / BibTeX / RIS), and a **Hidden** tab to restore hidden articles. The slider caps the displayed list.
 
 ### Environment
 

@@ -68,6 +68,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 oa_url=None,
                 concepts=None,
                 keywords=None,  # OpenAlex only (see Article.keywords)
+                score_parts=None,  # set by ranking
             )
         )
 
@@ -98,7 +99,7 @@ def _extract_year(cover_date: Optional[str]) -> Optional[int]:
 
 
 def _extract_authors(authors: list) -> list[str]:
-    return [a["authname"] for a in authors if a.get("authname")][:5]
+    return [a["authname"] for a in authors if a.get("authname")]
 
 
 def _extract_venue_type(aggregation_type: Optional[str]) -> str:

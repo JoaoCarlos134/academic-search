@@ -77,3 +77,12 @@ def test_api_key_read_at_call_time_and_never_in_errors(monkeypatch):
     assert seen[0]["api_key"] == "SECRET123"
     assert "429" in str(exc.value)
     assert "SECRET123" not in str(exc.value)
+
+
+def test_every_author_is_kept(monkeypatch):
+    """A reference list needs all the names, not the first five."""
+    names = [f"A. Author {i}" for i in range(8)]
+    monkeypatch.setitem(_WORK, "authorships", [{"author": {"display_name": n}} for n in names])
+    monkeypatch.setattr(openalex, "http_get", _fake_get(200, []))
+    [art] = asyncio.run(openalex.search("q", 5))
+    assert art.authors == names

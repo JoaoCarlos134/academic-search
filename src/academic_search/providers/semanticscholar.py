@@ -54,7 +54,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 year=item.get("year"),
                 doi=doi,
                 abstract=item.get("abstract") or "",
-                authors=[a["name"] for a in item.get("authors", []) if a.get("name")][:5],
+                authors=[a["name"] for a in item.get("authors", []) if a.get("name")],
                 venue=venue_raw or None,
                 source="semanticscholar",
                 url=url,
@@ -66,6 +66,7 @@ async def search(query: str, limit: int = 20) -> list[Article]:
                 oa_url=oa_pdf.get("url"),
                 concepts=None,
                 keywords=None,  # OpenAlex only (see Article.keywords)
+                score_parts=None,  # set by ranking
             )
         )
     return articles

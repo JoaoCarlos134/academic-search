@@ -8,18 +8,14 @@ Atualizado em 2026-12-22. `[ ]` aberto · `[~]` em andamento · `[x]` feito (com
 P1 = resultado errado, dado perdido ou trava o próximo lançamento · P2 = fazer a seguir · P3 = bom ter.
 O ID não muda e não é reaproveitado; use-o na mensagem do commit.
 
-O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: AS-06 e AS-08 aparecem lá também. A correção do AS-05 chega lá quando ele fixar um commit novo.
+O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: o que muda aqui chega lá quando ele fixa um
+commit novo em `requirements.txt`.
 
 ### Erros
 
-- [ ] **AS-06** · P2 · **Recência acima do teto para artigos do ano seguinte.** Um artigo de 2027 recebe 1,22 quando o máximo é
-  1,0 (`ranking.py:182`), o que ajuda os in-press da Elsevier a dominar buscas sem filtro de ano. `CURRENT_YEAR` também
-  é lido uma vez só, no import (`ranking.py:10`): um servidor ligado na virada do ano fica no ano velho.
-  Reproduzido em 2026-12-21.
 - [ ] **AS-07** · P2 · `http_get` repete a chamada sem verificar o certificado quando a verificação falha (`utils.py:30` e
   `:54`). Atrás de um proxy isso entrega as chaves a quem estiver no meio. Decidir: exigir `HTTPX_VERIFY_SSL=false`
   em vez de cair sozinho.
-- [ ] **AS-08** · P3 · `_embedding_cache` cresce sem limite num processo que fica ligado (`ranking.py:33`).
 - [ ] **AS-15** · P3 · Uma busca que traz menos que o mínimo pedido nunca é lida do cache e gasta cota a cada
   clique. Na página o mínimo é `min(3 x limite, 100)` (`web.py:65`); na linha de comando é o limite
   (`cli.py:43`). Só Elsevier (teto de 25) com limite 9 ou mais cai sempre nisso na página. Reproduzido
@@ -38,7 +34,7 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 ### Depois
 
 - [ ] **AS-09** · P3 · Filtro "Excluir retratados" na página e `--no-retracted` na linha de comando.
-- [ ] **AS-10** · P3 · Exportar em ABNT e em RIS (Zotero), ao lado de TSV, xlsx e BibTeX.
+- [ ] **AS-10** · P3 · Exportar em ABNT, ao lado de RIS, BibTeX, TSV e xlsx (o RIS saiu em 2026-12-22, com o AS-19).
 - [ ] **AS-11** · P3 · Preencher o que falta por base: `publisher` e `concepts` no Semantic Scholar; `keywords` a partir de
   `index_terms` (IEEE) e `authkeywords` (Scopus).
 - [ ] **AS-12** · P3 · `search "termo"` sem o subcomando `main`; medir acertos do cache de embeddings.
@@ -51,6 +47,17 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-19**: o que o SciKeywordMap precisa para juntar a busca ao mapa. Os exportadores saíram do
+  `web.py` para `export.py`, sem Streamlit (BibTeX, RIS, CSV, TSV e xlsx), e a linha de comando passou a usar o
+  mesmo módulo: o BibTeX dela não escapava chaves nem `%`, então um título podia quebrar o arquivo. Cada artigo
+  traz `score_parts` (as 4 parcelas, que somam o score) e `SearchResult.counts` diz quantos registros cada base
+  trouxe antes de tirar as duplicatas. `ranking.get_model()` é público, para quem usa o motor não carregar o
+  modelo duas vezes. 114 testes; ruff limpo; BibTeX conferido com `pybtex` e RIS com `rispy`.
+- [x] 2026-12-22 — **AS-18**: as 4 bases cortavam a lista de autores em 5, então a referência exportada saía
+  incompleta. Agora guardam todos; a tela mostra 5 e "et al.". Resultados já no cache seguem com 5 até expirar
+  (24 h).
+- [x] 2026-12-22 — **AS-06**: artigo do ano que vem conta como deste ano, e o ano é lido a cada busca.
+- [x] 2026-12-22 — **AS-08**: o cache de embeddings em memória guarda os 5.000 usados mais recentemente.
 - [x] 2026-12-22 — Testes das cinco correções abaixo: 101 passando; ruff limpo.
 - [x] 2026-12-22 — **AS-05**: o 429 do Semantic Scholar vira fonte com falha (`Semantic Scholar HTTP 429 (rate
   limit)`), que a tela avisa e o cache não toma por resultado completo. Sem chave isso aparece em buscas seguidas.

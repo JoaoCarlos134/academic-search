@@ -10,7 +10,7 @@ rank what's left by a weighted blend of semantic similarity, recency, source
 authority and citation count — with retracted papers flagged automatically
 against the Retraction Watch dataset.
 
-Runs as a CLI or a Streamlit web app. Exports to CSV, TSV, xlsx and BibTeX.
+Runs as a CLI or a Streamlit web app. Exports to CSV, TSV, xlsx, BibTeX and RIS.
 
 ![Search interface with ranked results](docs/screenshots/01-search-overview.jpg)
 
@@ -147,7 +147,7 @@ Opens `http://localhost:8501`. Three tabs:
   clustering), recent-search shortcuts, a refresh button to bypass the cache,
   and ranked result cards with per-card select/hide.
 - **Export** — everything selected in the Search tab, as TSV (paste into
-  Excel), .xlsx, or BibTeX (Overleaf / Zotero).
+  Excel), .xlsx, BibTeX (Overleaf) or RIS (Zotero / Mendeley).
 - **Hidden** — restore articles you've hidden from results.
 
 The sidebar holds the Retraction Watch panel for downloading and refreshing the
