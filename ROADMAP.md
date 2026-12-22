@@ -12,9 +12,6 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Agora (em andamento ou primeiro da fila, até 3)
 
-- [ ] **AS-02** · P1 · **A chave do IEEE aparece na mensagem de erro.** `raise_for_status()` põe a URL inteira, com `apikey=`,
-  no texto que a página mostra e o log grava (`providers/ieee.py:37`). Reproduzido em 2026-12-21 com uma resposta 403
-  simulada. Hoje não há chave; vaza no primeiro erro depois de pôr uma. É o que foi corrigido no OpenAlex em 2026-12-04.
 - [ ] **AS-03** · P2 · **Resultado parcial fica 24 h no cache.** Se uma base falha, o que veio das outras é guardado como se
   fosse a busca completa (`cli.py:53`, `web.py:75`). Reproduzido em 2026-12-21.
 
@@ -45,10 +42,12 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 ### Esperando
 
 - [ ] **AS-14** · P3 · Chave do IEEE (https://developer.ieee.org/). Sem ela o provedor devolve lista vazia e nunca foi testado
-  contra a API real. Só depois de AS-02.
+  contra a API real.
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-02**: o erro do IEEE é só `IEEE HTTP <status>` e o logger do httpx fica em WARNING, como
+  no OpenAlex.
 - [x] 2026-12-22 — **AS-01**: as fontes entram na chave do cache (coluna `sources`). Entradas gravadas antes não
   dizem de quais fontes vieram, então não são reaproveitadas: cada busca é refeita uma vez. Rejeitado: tratá-las
   como "todas as fontes", o que manteria o erro por até 24 h.

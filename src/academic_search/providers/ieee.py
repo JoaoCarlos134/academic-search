@@ -13,6 +13,10 @@ logger = logging.getLogger(__name__)
 BASE_URL = "https://ieeexploreapi.ieee.org/api/v1/search/articles"
 _API_KEY = os.getenv("IEEE_API_KEY", "")
 
+# The key travels in the query string, and httpx logs every request URL at
+# INFO. Keep that logger at WARNING so the key never reaches a log.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+
 _CONTENT_TYPE_MAP = {
     "journals": "journal",
     "early access": "journal",
@@ -34,7 +38,10 @@ async def search(query: str, limit: int = 20) -> list[Article]:
     }
 
     response = await http_get(BASE_URL, params=params)
-    response.raise_for_status()
+    if response.is_error:
+        # Not raise_for_status(): its message holds the full URL, key included,
+        # and callers show provider errors to users.
+        raise RuntimeError(f"IEEE HTTP {response.status_code}")
     data = response.json()
 
     articles = []
