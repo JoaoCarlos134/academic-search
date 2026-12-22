@@ -58,7 +58,7 @@ Each provider is `async def search(query: str, limit: int) -> list[Article]`. Al
 | `openalex.py` | Functional — all `Article` fields populated | None (polite pool via `OPENALEX_EMAIL`) |
 | `elsevier.py` | Functional — Scopus Search API (`view=COMPLETE` caps count at 25) | `ELSEVIER_API_KEY`, `ELSEVIER_INST_TOKEN` |
 | `ieee.py` | Written, never run against the real API (no key) | `IEEE_API_KEY` |
-| `semanticscholar.py` | Functional — Graph API; `publisher`/`concepts` left `None`; 0.2s pre-request sleep + soft-fail on HTTP 429 | Optional `SEMANTIC_SCHOLAR_API_KEY` (anonymous tier otherwise) |
+| `semanticscholar.py` | Functional — Graph API; `publisher`/`concepts` left `None`; 0.2s pre-request sleep + HTTP 429 (rate limit) is reported as a failed source | Optional `SEMANTIC_SCHOLAR_API_KEY` (anonymous tier otherwise) |
 
 **OpenAlex note:** set `OPENALEX_EMAIL` in `.env` to a real address to join the polite pool (better rate limits).
 

@@ -32,8 +32,9 @@ async def search(query: str, limit: int = 20) -> list[Article]:
     params = {"query": query, "limit": limit, "fields": _FIELDS}
     response = await http_get(BASE_URL, params=params, headers=headers or None)
     if response.status_code == 429:
-        logger.warning("Semantic Scholar rate limit hit (429); returning empty result.")
-        return []
+        # Not an empty list: that reads as "no matches", and the result would be
+        # cached as complete.
+        raise RuntimeError("Semantic Scholar HTTP 429 (rate limit)")
     response.raise_for_status()
     data = response.json()
 

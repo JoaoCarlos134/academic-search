@@ -8,12 +8,10 @@ Atualizado em 2026-12-22. `[ ]` aberto · `[~]` em andamento · `[x]` feito (com
 P1 = resultado errado, dado perdido ou trava o próximo lançamento · P2 = fazer a seguir · P3 = bom ter.
 O ID não muda e não é reaproveitado; use-o na mensagem do commit.
 
-O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: AS-05, AS-06 e AS-08 aparecem lá também.
+O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: AS-06 e AS-08 aparecem lá também. A correção do AS-05 chega lá quando ele fixar um commit novo.
 
 ### Erros
 
-- [ ] **AS-05** · P2 · Semantic Scholar sem chave devolve lista vazia no 429, então a tela não avisa que a base falhou
-  (`providers/semanticscholar.py:34`).
 - [ ] **AS-06** · P2 · **Recência acima do teto para artigos do ano seguinte.** Um artigo de 2027 recebe 1,22 quando o máximo é
   1,0 (`ranking.py:182`), o que ajuda os in-press da Elsevier a dominar buscas sem filtro de ano. `CURRENT_YEAR` também
   é lido uma vez só, no import (`ranking.py:10`): um servidor ligado na virada do ano fica no ano velho.
@@ -51,6 +49,8 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-05**: o 429 do Semantic Scholar vira fonte com falha (`Semantic Scholar HTTP 429 (rate
+  limit)`), que a tela avisa e o cache não toma por resultado completo. Sem chave isso aparece em buscas seguidas.
 - [x] 2026-12-22 — **AS-04**: a chave de ocultar artigo sem DOI usa SHA-256 do título. Artigos sem DOI ocultados
   antes continuam listados na aba Hidden, mas a chave antiga já não casava depois de reiniciar.
 - [x] 2026-12-22 — **AS-03**: um resultado parcial é guardado só sob as fontes que responderam. A busca seguinte
