@@ -50,6 +50,11 @@ Academic paper search engine with CLI and web (Streamlit) interfaces.
 Fields: `title`, `year`, `doi`, `abstract`, `authors`, `venue`, `source`, `url`, `citations`, `score`, `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts`, `keywords` (OpenAlex only, used by SciKeywordMap), `retracted`, `score_parts` (set by ranking: what each of the four
 components added; they sum to `score`). `authors` keeps the full list; only the screen shortens it.
 
+### Releasing to SciKeywordMap
+
+SciKeywordMap installs a pinned commit with pip, and pip does not reinstall a git URL whose package version did not
+change. **Every change it must receive bumps `version` in `pyproject.toml` (and the matching entry in `uv.lock`).**
+
 ### Exports (`src/academic_search/export.py`)
 
 `to_bibtex`, `to_ris`, `to_csv`, `to_tsv`, `to_xlsx` and `article_link`, with no UI dependency: the CLI, the web app

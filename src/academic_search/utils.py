@@ -61,7 +61,8 @@ def _normalize_doi(doi: str | None) -> str:
     if not doi:
         return ""
     s = doi.strip().lower()
-    for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
+    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/",
+                   "http://dx.doi.org/", "doi:"):
         if s.startswith(prefix):
             s = s[len(prefix):]
             break

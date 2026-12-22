@@ -151,3 +151,5 @@ def test_embedding_cache_is_bounded_and_one_call_survives_eviction(monkeypatch):
     arts = [_art(f"paper {i}") for i in range(10)]
     assert len(ranking._embedding_similarity(arts, "q", _FakeModel())) == 10
     assert len(ranking._embedding_cache) == 3
+    # Each entry owns its 4 floats; a view would pin the whole batch.
+    assert all(e.untyped_storage().nbytes() == 16 for e in ranking._embedding_cache.values())

@@ -1,6 +1,6 @@
 [project]
 name = "academic-search"
-version = "0.1.0"
+version = "0.2.0"
 description = "Search OpenAlex, Scopus, IEEE Xplore and Semantic Scholar at once: deduplicated, ranked, retraction-flagged"
 readme = "README.md"
 license = "MIT"

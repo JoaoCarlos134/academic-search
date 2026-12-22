@@ -176,6 +176,7 @@ def _embedding_similarity(articles: list[Article], query: str, model) -> list[fl
         new_items = []
         for idx, emb in zip(encode_indices, encoded):
             k = keys[idx]
+            emb = emb.clone()  # a row is a view that keeps the whole batch alive
             known[k] = emb
             _remember(k, emb)
             new_items.append((k, _tensor_to_bytes(emb), int(emb.shape[-1])))

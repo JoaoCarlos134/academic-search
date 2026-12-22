@@ -47,11 +47,16 @@ commit novo em `requirements.txt`.
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-21**: o que a revisão independente achou nos exportadores, corrigido: a limpeza de marcação
+  comia comparações ("T<Tc and H>Hc"); os links eram decodificados como HTML; link, url e doi escapavam da guarda
+  de fórmula nas planilhas; uma quebra de linha num DOI criava registros no RIS; um autor com 3 vírgulas quebrava o
+  BibTeX; cada embedding guardado prendia o lote inteiro na memória. O CSV agora leva BOM (acentos no Excel). A
+  versão do pacote passou a 0.2.0: sem isso o pip não reinstala de um commit novo.
 - [x] 2026-12-22 — **AS-20**: a tela em Streamlit é legada (avisos na tela, nos READMEs e no CLAUDE.md). A busca do
-  SciKeywordMap já faz o que ela fazia: filtros, buscas recentes, ocultar e restaurar, baixar a base de
-  retratações e exportar TSV, xlsx, BibTeX, RIS e CSV. Ficaram de fora o agrupamento por tópico (o mapa de
-  keywords de lá cumpre o papel) e Scopus e IEEE (lá só entram bases abertas). Decisão: não apagar, porque é a
-  única tela com essas duas bases.
+  SciKeywordMap faz o que ela fazia: filtros, buscas recentes, ocultar (também os exportados) e restaurar, baixar a
+  base de retratações e exportar TSV, xlsx, BibTeX, RIS e CSV. Ficaram de fora o agrupamento por tópico (o mapa de
+  keywords de lá cumpre o papel), apagar ocultos com mais de 90 dias e Scopus e IEEE (lá só entram bases abertas).
+  Os artigos já ocultados aqui não passam para lá. Decisão: não apagar, porque é a única tela com essas duas bases.
 - [x] 2026-12-22 — **AS-19**: o que o SciKeywordMap precisa para juntar a busca ao mapa. Os exportadores saíram do
   `web.py` para `export.py`, sem Streamlit (BibTeX, RIS, CSV, TSV e xlsx), e a linha de comando passou a usar o
   mesmo módulo: o BibTeX dela não escapava chaves nem `%`, então um título podia quebrar o arquivo. Cada artigo
