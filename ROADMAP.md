@@ -49,6 +49,7 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — Testes das cinco correções acima: 101 passando; ruff limpo.
 - [x] 2026-12-22 — **AS-05**: o 429 do Semantic Scholar vira fonte com falha (`Semantic Scholar HTTP 429 (rate
   limit)`), que a tela avisa e o cache não toma por resultado completo. Sem chave isso aparece em buscas seguidas.
 - [x] 2026-12-22 — **AS-04**: a chave de ocultar artigo sem DOI usa SHA-256 do título. Artigos sem DOI ocultados

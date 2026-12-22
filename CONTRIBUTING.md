@@ -24,7 +24,7 @@ academic-search/
 │           ├── elsevier.py        # Scopus Search API
 │           ├── ieee.py            # IEEE Xplore API
 │           └── semanticscholar.py # Semantic Scholar Graph API
-├── tests/                 # pytest, 87 tests
+├── tests/                 # pytest, 101 tests
 ├── docs/screenshots/      # README images
 ├── pyproject.toml         # deps + scripts (search, academic-web)
 ├── ROADMAP.md             # board of open items and change history

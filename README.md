@@ -183,7 +183,7 @@ Scoring weights, in `src/academic_search/ranking.py`:
 ## Tech
 
 Python 3.14 · httpx (async) · SQLAlchemy + SQLite · sentence-transformers ·
-scikit-learn · Typer + Rich · Streamlit · pytest (87 tests) · ruff · uv
+scikit-learn · Typer + Rich · Streamlit · pytest (101 tests) · ruff · uv
 
 ## Contributing
 

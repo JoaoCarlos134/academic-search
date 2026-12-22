@@ -187,7 +187,7 @@ Pesos do score, em `src/academic_search/ranking.py`:
 ## Stack
 
 Python 3.14 · httpx (async) · SQLAlchemy + SQLite · sentence-transformers ·
-scikit-learn · Typer + Rich · Streamlit · pytest (87 testes) · ruff · uv
+scikit-learn · Typer + Rich · Streamlit · pytest (101 testes) · ruff · uv
 
 ## Contribuindo
 
