@@ -183,14 +183,14 @@ Scoring weights, in `src/academic_search/ranking.py`:
 ## Tech
 
 Python 3.14 · httpx (async) · SQLAlchemy + SQLite · sentence-transformers ·
-scikit-learn · Typer + Rich · Streamlit · pytest (74 tests) · ruff · uv
+scikit-learn · Typer + Rich · Streamlit · pytest (87 tests) · ruff · uv
 
 ## Contributing
 
 Architecture notes, module-by-module responsibilities, conventions and a
 walkthrough for adding a new provider live in
 [CONTRIBUTING.md](CONTRIBUTING.md). Open items and change history are in
-[`ROADMAP.txt`](ROADMAP.txt).
+[`ROADMAP.md`](ROADMAP.md).
 
 ## License
 

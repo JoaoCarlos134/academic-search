@@ -24,10 +24,10 @@ academic-search/
 │           ├── elsevier.py        # Scopus Search API
 │           ├── ieee.py            # IEEE Xplore API
 │           └── semanticscholar.py # Semantic Scholar Graph API
-├── tests/                 # pytest, 85 tests
+├── tests/                 # pytest, 87 tests
 ├── docs/screenshots/      # README images
 ├── pyproject.toml         # deps + scripts (search, academic-web)
-├── ROADMAP.txt            # open items and change history
+├── ROADMAP.md             # board of open items and change history
 ├── CLAUDE.md              # architecture guide for Claude Code (and humans)
 └── .env.example           # environment variable template
 ```
@@ -123,14 +123,14 @@ uv add <package>     # never `pip install`
 
 1. **Read the relevant code first** — open the files you're about to touch
    before the first edit.
-2. **Update `ROADMAP.txt`** when you find a bug, identify a new step, or finish
-   an item (move it to the history section with a date). `ROADMAP.txt` is the
+2. **Update the board in `ROADMAP.md`** when you find a bug, identify a new step,
+   or finish an item (tick it with the date). `ROADMAP.md` is the
    single source of truth for the roadmap; `CLAUDE.md` deliberately does not
    duplicate it.
 
 ## Where to help
 
-- **`ROADMAP.txt`** — open items live under "Pos-mediums vale considerar";
-  item P7 (renewing the IEEE API key) is external.
+- **`ROADMAP.md`** — open items are on the board at the top, each with an ID and a
+  priority; AS-14 (an IEEE API key) is external.
 - **`CLAUDE.md`** — detailed architecture notes for any assistant or developer
   new to the project.

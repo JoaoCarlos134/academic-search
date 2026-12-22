@@ -187,14 +187,14 @@ Pesos do score, em `src/academic_search/ranking.py`:
 ## Stack
 
 Python 3.14 · httpx (async) · SQLAlchemy + SQLite · sentence-transformers ·
-scikit-learn · Typer + Rich · Streamlit · pytest (74 testes) · ruff · uv
+scikit-learn · Typer + Rich · Streamlit · pytest (87 testes) · ruff · uv
 
 ## Contribuindo
 
 Notas de arquitetura, responsabilidade de cada modulo, convencoes e o passo a
 passo para adicionar um novo provedor estao em
 [CONTRIBUTING.md](CONTRIBUTING.md) (em ingles). Itens abertos e historico de
-mudancas em [`ROADMAP.txt`](ROADMAP.txt).
+mudancas em [`ROADMAP.md`](ROADMAP.md).
 
 ## Licenca
 

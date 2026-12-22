@@ -1,19 +1,72 @@
-ROADMAP — Academic Search
-=========================
-Atualizado: 2026-12-04 (pacote academic_search, keywords do OpenAlex)
+# Academic Search — Roadmap
 
-LEGENDA: [ ] pendente  [x] concluido  [-] em progresso
+O quadro é a única lista do que está aberto. O histórico (sessões, decisões e ideias descartadas) vem depois dele.
+
+## Quadro
+
+Atualizado em 2026-12-21. `[ ]` aberto · `[~]` em andamento · `[x]` feito (com a data) · `[-]` descartado (com o motivo).
+P1 = resultado errado, dado perdido ou trava o próximo lançamento · P2 = fazer a seguir · P3 = bom ter.
+O ID não muda e não é reaproveitado; use-o na mensagem do commit.
+
+O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: AS-05, AS-06 e AS-08 aparecem lá também.
+
+### Agora (em andamento ou primeiro da fila, até 3)
+
+- [ ] **AS-01** · P1 · **O filtro de fonte é ignorado quando a busca está em cache.** O cache guarda só o texto da busca, sem
+  as fontes (`cli.py:43`, `web.py:66`). Buscar no OpenAlex e depois só no Semantic Scholar mostra, na página, os
+  artigos do OpenAlex; na linha de comando dá "No results found" sem consultar nada. Reproduzido em 2026-12-21.
+  Pronto quando: as fontes entrarem na chave do cache, com teste.
+- [ ] **AS-02** · P1 · **A chave do IEEE aparece na mensagem de erro.** `raise_for_status()` põe a URL inteira, com `apikey=`,
+  no texto que a página mostra e o log grava (`providers/ieee.py:37`). Reproduzido em 2026-12-21 com uma resposta 403
+  simulada. Hoje não há chave; vaza no primeiro erro depois de pôr uma. É o que foi corrigido no OpenAlex em 2026-12-04.
+- [ ] **AS-03** · P2 · **Resultado parcial fica 24 h no cache.** Se uma base falha, o que veio das outras é guardado como se
+  fosse a busca completa (`cli.py:53`, `web.py:75`). Reproduzido em 2026-12-21.
+
+### Erros
+
+- [ ] **AS-04** · P2 · **Artigo oculto sem DOI volta na próxima sessão.** `_hide_key` usa `hash()`, que muda a cada processo
+  (`web.py:234`). Reproduzido em 2026-12-21: o mesmo título deu duas chaves em dois processos. Usar `hashlib`.
+- [ ] **AS-05** · P2 · Semantic Scholar sem chave devolve lista vazia no 429, então a tela não avisa que a base falhou
+  (`providers/semanticscholar.py:34`).
+- [ ] **AS-06** · P2 · **Recência acima do teto para artigos do ano seguinte.** Um artigo de 2027 recebe 1,22 quando o máximo é
+  1,0 (`ranking.py:182`), o que ajuda os in-press da Elsevier a dominar buscas sem filtro de ano. `CURRENT_YEAR` também
+  é lido uma vez só, no import (`ranking.py:10`): um servidor ligado na virada do ano fica no ano velho.
+  Reproduzido em 2026-12-21.
+- [ ] **AS-07** · P2 · `http_get` repete a chamada sem verificar o certificado quando a verificação falha (`utils.py:30` e
+  `:54`). Atrás de um proxy isso entrega as chaves a quem estiver no meio. Decidir: exigir `HTTPX_VERIFY_SSL=false`
+  em vez de cair sozinho.
+- [ ] **AS-08** · P3 · `_embedding_cache` cresce sem limite num processo que fica ligado (`ranking.py:33`).
+
+### Depois
+
+- [ ] **AS-09** · P3 · Filtro "Excluir retratados" na página e `--no-retracted` na linha de comando.
+- [ ] **AS-10** · P3 · Exportar em ABNT e em RIS (Zotero), ao lado de TSV, xlsx e BibTeX.
+- [ ] **AS-11** · P3 · Preencher o que falta por base: `publisher` e `concepts` no Semantic Scholar; `keywords` a partir de
+  `index_terms` (IEEE) e `authkeywords` (Scopus).
+- [ ] **AS-12** · P3 · `search "termo"` sem o subcomando `main`; medir acertos do cache de embeddings.
+- [ ] **AS-13** · P3 · Conferir README.md e README.pt-BR.md juntos a cada edição (não há checagem automática).
+
+### Esperando
+
+- [ ] **AS-14** · P3 · Chave do IEEE (https://developer.ieee.org/). Sem ela o provedor devolve lista vazia e nunca foi testado
+  contra a API real. Só depois de AS-02.
+
+### Feito desde o quadro
+
+- [x] 2026-12-21 — Revisão do código e dos documentos: 5 erros reproduzidos (AS-01 a AS-04 e AS-06); este quadro criado a
+  partir do `ROADMAP.txt`; READMEs, CONTRIBUTING e CLAUDE.md corrigidos (número de testes, campos do IEEE, nome deste
+  arquivo). Testes: 87 passando; ruff limpo.
+
+## Histórico
 
 STATUS 2026-10-28: PROJETO CONCLUIDO. Em uso com OpenAlex, Elsevier/Scopus
 (chave institucional funcionando) e Semantic Scholar. Sem chave do IEEE: o
 provedor existe, mas nunca foi testado com chave real. Nada pendente alem de
 manutencao.
 
-========================================
-SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
-========================================
+### SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
 
-[x] Pacote renomeado de `src` para `academic_search` (src layout:
+- [x] Pacote renomeado de `src` para `academic_search` (src layout:
     src/academic_search/). Motivo: o SciKeywordMap vai instalar este projeto
     como biblioteca para a sua pagina de busca, e um pacote chamado `src` nao
     se instala limpo em outro projeto (nome generico, colide). Comandos
@@ -21,14 +74,14 @@ SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
     e .env continuam na raiz do repositorio (parents[2]).
     Rejeitado: copiar os provedores para o SciKeywordMap (duas copias que
     divergem) e juntar os repositorios (este e publico, o outro privado).
-[x] Article.keywords: keywords por artigo do OpenAlex (maior score primeiro,
+- [x] Article.keywords: keywords por artigo do OpenAlex (maior score primeiro,
     minusculas, sem repeticao), salvas no cache SQLite (coluna nova migrada).
     Sao a materia-prima do mapa de keywords do SciKeywordMap; os 5 `concepts`
     sao genericos demais para isso. tests/test_openalex.py (3 testes).
-[x] OPENALEX_API_KEY opcional: desde fev/2026 requisicoes sem chave dividem
+- [x] OPENALEX_API_KEY opcional: desde fev/2026 requisicoes sem chave dividem
     uma cota diaria pequena por IP; um site publico precisa da chave propria.
     Buscas ja em cache de antes desta mudanca ficam sem keywords ate expirarem.
-[x] Correcoes da revisao (work-reviewer) antes de virar biblioteca:
+- [x] Correcoes da revisao (work-reviewer) antes de virar biblioteca:
     - Chave do OpenAlex vazava: raise_for_status() poe a URL inteira (com
       api_key) na mensagem, que o web.py mostra ao usuario e loga. Agora o erro
       e so "OpenAlex HTTP <status>" e o logger do httpx fica em WARNING.
@@ -41,24 +94,22 @@ SESSAO 2026-12-04 — CONCLUIDO (motor reutilizado pelo SciKeywordMap)
     - keywords=None explicito nos outros provedores (regra do CLAUDE.md).
     - Testes: request do OpenAlex pede keywords, chave fora do erro, engine,
       paths. 85 testes.
-[x] Retraction Watch com espelho: em 2026-12-04 a URL do Crossref Labs
+- [x] Retraction Watch com espelho: em 2026-12-04 a URL do Crossref Labs
     respondia 503; download() tenta ela e depois a copia do proprio Crossref no
     GitLab (mesmas colunas). So aceita a resposta se for o CSV (comeca com
     "Record ID,"), para uma pagina de erro com 200 nao apagar um cache bom.
     Verificado: 68,7 MB, 65.301 DOIs retratados. 87 testes.
-    Pendente (nao bloqueia): Semantic Scholar sem chave devolve lista vazia no
+    Pendente (**AS-05** e **AS-11**): Semantic Scholar sem chave devolve lista vazia no
     429 em vez de falhar, entao a interface nao avisa; IEEE index_terms e
     Scopus authkeywords poderiam preencher keywords.
 
-========================================
-SESSAO 2026-11-04 — CONCLUIDO
-========================================
+### SESSAO 2026-11-04 — CONCLUIDO
 
-[x] CI no GitHub Actions (.github/workflows/ci.yml)
+- [x] CI no GitHub Actions (.github/workflows/ci.yml)
     ubuntu-latest + uv: `ruff check src/ tests/` e `pytest`. Nenhum teste
     toca a rede nem precisa de chave, entao o CI roda sem segredos.
 
-[x] Lint zerado (87 achados -> 0)
+- [x] Lint zerado (87 achados -> 0)
     Corrigidos de verdade: imports nao usados (count_hidden em web.py,
     numpy/pytest nos testes), variavel morta best_k em clustering.py, ordem
     de imports. Configurados, com o motivo no pyproject: E501 ignorado
@@ -67,14 +118,12 @@ SESSAO 2026-11-04 — CONCLUIDO
     Rejeitado: rodar `ruff format` na arvore toda (14 arquivos, diff grande
     sem ganho de comportamento).
 
-[x] pyproject.toml com license = "MIT", descricao real, autor, URLs e readme.
+- [x] pyproject.toml com license = "MIT", descricao real, autor, URLs e readme.
     Badges de CI e licenca e secao "License" nos dois READMEs.
 
-========================================
-SESSAO 2026-09-09 — CONCLUIDO
-========================================
+### SESSAO 2026-09-09 — CONCLUIDO
 
-[x] README reescrito em ingles e reestruturado para publico externo
+- [x] README reescrito em ingles e reestruturado para publico externo
     Motivo: o repo virou portfolio para clientes freelance e vagas. O README
     antigo era em portugues e organizado para contribuidor, nao para quem
     decide em 15 segundos se vale ler. Nova ordem: hook de uma linha ->
@@ -82,27 +131,27 @@ SESSAO 2026-09-09 — CONCLUIDO
     cross-provider, ranking ponderado, retratacoes, isolamento de falhas)
     -> tabela de fontes -> galeria -> instalacao -> uso -> arquitetura.
 
-[x] README.pt-BR.md criado
+- [x] README.pt-BR.md criado
     Traducao/espelho do README em ingles, linkado no topo dos dois arquivos.
     Manter os dois em sincronia ao editar qualquer um.
 
-[x] CONTRIBUTING.md criado
+- [x] CONTRIBUTING.md criado
     Todo o conteudo de "Para quem vai desenvolver" saiu do README: estrutura
     do projeto, responsabilidade por modulo, fluxo de dados, comandos de dev,
     convencoes, guia de novo provider, workflow pre-edicao.
 
-[x] Screenshots reais do app web em docs/screenshots/
+- [x] Screenshots reais do app web em docs/screenshots/
     01-search-overview, 02-ranked-results, 03-result-details, 04-filters,
     05-export-bibtex. Capturadas com o Streamlit rodando local.
 
-[x] main.py removido
+- [x] main.py removido
     Stub do `uv init`, sem nenhum import ou referencia no codigo.
 
-[x] Auditoria de segredos no historico do git
+- [x] Auditoria de segredos no historico do git
     .env, academic_cache.db e retractions_cache.csv: ignorados e nunca
     commitados em nenhum commit. So .env.example esta versionado (vazio).
 
-[x] UI e CLI traduzidos para ingles (portfolio)
+- [x] UI e CLI traduzidos para ingles (portfolio)
     Motivo: o repo e portfolio para clientes de lingua inglesa; screenshots
     com rotulos em portugues contradiziam o README. web.py (112 strings) e
     cli.py (22 strings) traduzidos: abas Busca/Exportar/Ocultos -> Search/
@@ -119,7 +168,7 @@ SESSAO 2026-09-09 — CONCLUIDO
     hidden_entries. Label de cluster "Resultados" -> "Results"
     (test_clustering.py atualizado).
 
-[x] FIX: download do Retraction Watch quebrado atras de proxy corporativo
+- [x] FIX: download do Retraction Watch quebrado atras de proxy corporativo
     retractions.download() usava httpx.Client cru, sem verify=_VERIFY_SSL e
     sem o fallback que utils.http_get() tem. Em rede com certificado
     self-signed falhava sempre com CERTIFICATE_VERIFY_FAILED — a feature de
@@ -130,12 +179,12 @@ SESSAO 2026-09-09 — CONCLUIDO
     [RETRACTED] no card. Convencao registrada em CLAUDE.md e CONTRIBUTING.md:
     nunca chamar httpx direto, sempre via utils.
 
-[x] Screenshot de retratacao capturado
+- [x] Screenshot de retratacao capturado
     docs/screenshots/06-retraction-flag.jpg — estudo Surgisphere/Lancet
     (Mehra et al., 2020, 1.251 citacoes) sinalizado em vermelho no topo.
     Todos os 6 screenshots refeitos com a UI ja em ingles.
 
-[x] ruff adicionado ao grupo dev
+- [x] ruff adicionado ao grupo dev
     CLAUDE.md e CONTRIBUTING.md documentavam `uv run ruff check src/` mas
     ruff nao estava em nenhuma dependencia — o comando falhava com
     "program not found". `uv add --dev ruff` (0.16.6).
@@ -144,20 +193,18 @@ SESSAO 2026-09-09 — CONCLUIDO
     (insercao no sys.path antes dos imports). Nao foram corrigidos nesta
     sessao — decisao pendente, ver abaixo.
 
-[x] .gitignore: inconsistencia do .vscode resolvida
+- [x] .gitignore: inconsistencia do .vscode resolvida
     .vscode/settings.json estava versionado apesar de .gitignore listar
     .vscode/. Resolvido mantendo o arquivo (config util de ruff-on-save
     compartilhada) e trocando a regra por `.vscode/*` + `!.vscode/settings.json`.
 
-[x] CLAUDE.md alinhado
+- [x] CLAUDE.md alinhado
     `uv pip install -e .` -> `uv sync` (o que o README manda e o que funciona),
     nomes das abas em ingles, e a secao de HTTP/SSL compartilhado documentada.
 
-========================================
-SESSAO 2026-05-29 — CONCLUIDO
-========================================
+### SESSAO 2026-05-29 — CONCLUIDO
 
-[x] Provider Semantic Scholar (4a fonte)
+- [x] Provider Semantic Scholar (4a fonte)
     Novo src/providers/semanticscholar.py via Graph API (paper/search,
     fields=title,year,abstract,authors,venue,externalIds,citationCount,
     openAccessPdf,publicationTypes,journal). Chave opcional
@@ -168,63 +215,59 @@ SESSAO 2026-05-29 — CONCLUIDO
     Integrado em cli.py e web.py (_search_all + _PROVIDER_NAMES + _ALL_SOURCES)
     e em ranking.SOURCE_WEIGHTS ("semanticscholar": 0.85). .env.example atualizado.
 
-[x] Rework do limite — cap no total, nao por-provedor
+- [x] Rework do limite — cap no total, nao por-provedor
     Sintoma: buscar 10 retornava 200. Causa: web._fetch buscava max(limit*4,200)
     por provedor e o rotulo "N de M" exibia o pool inteiro. Fix: ambos os
     orquestradores buscam min(limit*3,100) candidatos por provedor; pipeline
     fetch -> dedup -> rank -> filtros -> truncar em limit. CLI alinhado ao web.
 
-[x] Remocao da paginacao "carregar mais"
+- [x] Remocao da paginacao "carregar mais"
     SUPERSEDE o item [x] "Paginacao / carregar mais" de 2026-05-09.
     display_limit, "Mostrar mais" e "Recolher" removidos. O slider de limite
     agora e o teto direto da lista exibida (re-fatia o pool ja buscado ao
     arrastar, sem nova chamada a API).
 
-[x] Rotulo de contagem corrigido + falhas de provedor sempre visiveis
+- [x] Rotulo de contagem corrigido + falhas de provedor sempre visiveis
     Antes mostrava "10 de 200" (enganoso). Agora: "N artigo(s) encontrados,
     R candidato(s) avaliado(s), D duplicata(s) removida(s)" em busca fresca;
     so "N artigo(s) encontrados (cache)" em cache hit. Aviso de provedores
     indisponiveis saiu do else de "if not sliced" — uma queda total nao se
     disfarca mais de "nenhum resultado para os filtros".
 
-[x] Fix StreamlitAPIException no botao de busca recente
+- [x] Fix StreamlitAPIException no botao de busca recente
     Atribuir st.session_state.query_input apos instanciar o widget quebrava.
     Agora usa callback on_click (_set_query_from_recent) + key pre-inicializada.
 
-[x] Docs: ROADMAP.txt agora e a fonte unica do roadmap
+- [x] Docs: ROADMAP.txt agora e a fonte unica do roadmap
     CLAUDE.md aponta para este arquivo no topo ("ler antes de qualquer task")
     e nao duplica mais o roadmap. CLAUDE.md tambem corrigido: comando CLI usa
     subcomando `main`, e a suite de testes (pytest) passou a ser documentada.
 
-========================================
-ALTA PRIORIDADE — CONCLUIDO EM 2026-05-09
-========================================
+### ALTA PRIORIDADE — CONCLUIDO EM 2026-05-09
 
-[x] Cache limit-aware
+- [x] Cache limit-aware
     Busca com limit=10 cacheia 10. Pedido posterior com limit=30 retornava
     apenas 10. Fix: sempre buscar/armazenar com um teto maior (CACHE_FETCH_LIMIT=50)
     e fatiar na leitura. Se limit pedido excede o cache, invalida e refaz.
 
-[x] Melhor UI de erro por provedor
+- [x] Melhor UI de erro por provedor
     Exibir a mensagem real do erro (ex: "401 Unauthorized") por provider,
     nao apenas o nome. Guardado em session_state.provider_errors como dict.
 
-[x] Filtros na pagina de busca
+- [x] Filtros na pagina de busca
     Filtrar resultados por: intervalo de ano, tipo de publicacao
     (journal/conference/book/other), fonte (openalex/elsevier/ieee),
     e open access. Todos os campos ja existem no Article.
 
-========================================
-MEDIA PRIORIDADE — CONCLUIDO EM 2026-05-09
-========================================
+### MEDIA PRIORIDADE — CONCLUIDO EM 2026-05-09
 
-[x] Testes (2026-05-09)
+- [x] Testes (2026-05-09)
     49 testes cobrindo: dedup_articles + _normalize_doi + Article hash/eq
     (tests/test_utils.py, 18 casos), ranking — keyword similarity, recency,
     citations, score_articles edge cases (tests/test_ranking.py, 18 casos),
     cache store/get/TTL/min_size/hidden articles (tests/test_cache.py, 13 casos).
 
-[x] Paginacao / "carregar mais" (2026-05-09)
+- [x] Paginacao / "carregar mais" (2026-05-09)
     Implementada dentro do pool cacheado (sem novas chamadas a API).
     Nova busca nao e disparada — somente incrementa display_limit em 10.
     Botao "Recolher" volta ao tamanho inicial.
@@ -233,36 +276,31 @@ MEDIA PRIORIDADE — CONCLUIDO EM 2026-05-09
     NOTA (2026-05-29): REMOVIDA — substituida pelo slider de limite que fatia
     o pool diretamente. Ver secao SESSAO 2026-05-29.
 
-[x] Cache de embeddings em memoria (2026-05-09)
+- [x] Cache de embeddings em memoria (2026-05-09)
     Dict em processo (_embedding_cache em ranking.py) mapeia DOI/titulo
     -> tensor. Artigos ja vistos nao sao re-encodados pelo sentence-transformers.
     Persiste enquanto o processo Streamlit estiver rodando.
 
-========================================
-BAIXA PRIORIDADE — CONCLUIDO EM 2026-05-09
-========================================
+### BAIXA PRIORIDADE — CONCLUIDO EM 2026-05-09
 
-[x] Migrar print() para logging (2026-05-09)
+- [x] Migrar print() para logging (2026-05-09)
     web.py e ranking.py: print() substituido por logger.warning().
     cli.py usa console.print() do Rich — correto, nao alterado.
 
-[x] Limpeza automatica de ocultos (2026-05-09)
+- [x] Limpeza automatica de ocultos (2026-05-09)
     cache.py: sweep_hidden(days=90) remove entradas antigas.
     cache.py: count_hidden() para consulta rapida.
     Aba Ocultos: botao "Limpar antigos (90d)", aviso ao atingir 100+
     entradas, e data de quando cada artigo foi ocultado.
 
-[x] Filtros avancados no CLI (2026-05-09)
+- [x] Filtros avancados no CLI (2026-05-09)
     Flags adicionadas ao comando main:
     --year-from, --year-to, --source/-s (repetivel), --oa-only
     Filtros aplicados pos-busca sobre os campos existentes em Article.
 
+### MEDIA PRIORIDADE
 
-========================================
-MEDIA PRIORIDADE
-========================================
-
-[ ] P7 — Renovar IEEE API key
+- (**AS-14**) P7 — Renovar IEEE API key
     Complexidade: TRIVIAL (nao-codigo)
     Arquivos: .env
     Estado: IEEE_API_KEY=  (vazia) na linha 3 do .env. Provider funciona
@@ -270,45 +308,25 @@ MEDIA PRIORIDADE
     trazer resultados. Acao: obter chave em https://developer.ieee.org/
     e adicionar no .env. Nao toca codigo.
 
-========================================
-BAIXA PRIORIDADE
-========================================
+### BAIXA PRIORIDADE
 
-
-========================================
-ESTADO ATUAL
-========================================
+### ESTADO ATUAL
 
 Concluidos:
-    - Quick wins (P8, P2, P4, P3) em 2026-05-09
-    - Mediums (P1, P5, P6) em 2026-05-09
-    - Sessao 2026-05-29: provider Semantic Scholar, rework do limite, remocao
+- Quick wins (P8, P2, P4, P3) em 2026-05-09
+- Mediums (P1, P5, P6) em 2026-05-09
+- Sessao 2026-05-29: provider Semantic Scholar, rework do limite, remocao
       da paginacao, rotulo de contagem, falhas de provedor sempre visiveis
 
 Pendentes:
-    - P7 — IEEE API key (externo, nao-codigo)
+- P7 — IEEE API key (externo, nao-codigo): **AS-14**
 
-Pos-mediums vale considerar (nao prioridade):
-    - Lint: 87 erros pre-existentes de ruff (60 E501 linha longa, 8 I001
-      ordem de import, 3 F401 import nao usado, 1 F841 variavel nao usada).
-      Os 15 E402 de web.py sao intencionais — considerar `# noqa: E402` ou
-      per-file-ignores no pyproject para o ruido sumir de vez.
-    - Ranking: busca sem filtro de ano fica dominada por in-press Elsevier
-      (ano+2, 0 citacoes). Investigar cap de recencia para ano > atual.
-    - Manter README.md e README.pt-BR.md em sincronia a cada edicao (nao ha
-      checagem automatica hoje).
-    - UI: filtro "Excluir retratados" no expander de filtros
-    - CLI: flag --no-retracted equivalente
-    - Telemetria: adicionar metric/log para hits de embedding cache (sqlite vs encode)
-    - semanticscholar.py: popular publisher e concepts (hoje None)
-    - Export ABNT na aba Exportar (ao lado de TSV/xlsx/BibTeX)
-    - CLI sem subcomando: permitir `search "termo"` sem `main` (typer callback)
+As ideias que estavam listadas aqui foram para o quadro em 2026-12-21 (AS-06, AS-09 a AS-13). A de
+lint saiu da lista: os 87 erros foram zerados em 2026-11-04.
 
-========================================
-DESCARTADAS
-========================================
+### DESCARTADAS
 
-[~] Resumos em portugues via Anthropic Haiku
+- [-] Resumos em portugues via Anthropic Haiku
     Avaliado: traduzir/resumir abstracts em portugues sob demanda.
     Custo estimado: ~$0.005 por sessao tipica (com cache + sob demanda).
     Decisao: descartado. Justificativa principal ("maior parte dos artigos
@@ -318,59 +336,57 @@ DESCARTADAS
     confiavel — risco de hallucination. Reavaliar se a equipe quiser
     traducao automatica de abstracts em ingles para portugues.
 
-========================================
-CONCLUIDO (historico)
-========================================
+### CONCLUIDO (historico)
 
-[x] Fix Elsevier venue_type sempre retornava "other" (2026-05-09)
+- [x] Fix Elsevier venue_type sempre retornava "other" (2026-05-09)
     O provider usava subtypeDescription (tipo de documento: Article, Review)
     no lugar de prism:aggregationType (tipo de venue: Journal, Conference
     Proceedings, Book Series). Corrigido para usar o campo certo.
     Labels do filtro de tipo de publicacao melhorados (journal -> Journal,
     repository -> Repositorio (preprint), etc.).
 
-[x] Cache SQLite com TTL 24h (SQLAlchemy)
-[x] Provider Elsevier (Scopus Search API)
-[x] Provider IEEE (ieeexploreapi)
-[x] Ranking semantico com sentence-transformers (fallback keyword)
-[x] Interface web Streamlit (busca, selecao, exportacao, ocultos)
-[x] Exportacao TSV / xlsx / BibTeX
-[x] Dedup cross-provider com normalizacao de DOI
-[x] Fix URL Elsevier (era URL da API, agora doi.org)
-[x] Fix timezone no cache (naive UTC)
-[x] Fix inversao de pesos no ranking para artigos novos
-[x] OpenAlex email via OPENALEX_EMAIL no .env
-[x] HTTPX_VERIFY_SSL via env (proxies corporativos)
+- [x] Cache SQLite com TTL 24h (SQLAlchemy)
+- [x] Provider Elsevier (Scopus Search API)
+- [x] Provider IEEE (ieeexploreapi)
+- [x] Ranking semantico com sentence-transformers (fallback keyword)
+- [x] Interface web Streamlit (busca, selecao, exportacao, ocultos)
+- [x] Exportacao TSV / xlsx / BibTeX
+- [x] Dedup cross-provider com normalizacao de DOI
+- [x] Fix URL Elsevier (era URL da API, agora doi.org)
+- [x] Fix timezone no cache (naive UTC)
+- [x] Fix inversao de pesos no ranking para artigos novos
+- [x] OpenAlex email via OPENALEX_EMAIL no .env
+- [x] HTTPX_VERIFY_SSL via env (proxies corporativos)
 
-[x] Fix badge "filtros ativos" sempre contava +2 (2026-05-09)
+- [x] Fix badge "filtros ativos" sempre contava +2 (2026-05-09)
     n_active comparava sorted(f_sources) != _ALL_SOURCES, mas _ALL_SOURCES nao
     estava em ordem alfabetica — comparacao sempre True. Trocado para set != set.
     Mesma correcao em _apply_filters para o filtro de tipos.
 
-[x] Fix entry point Streamlit silenciava erros do _app() (2026-05-09)
+- [x] Fix entry point Streamlit silenciava erros do _app() (2026-05-09)
     `try/except Exception: pass` em volta do `_app()` engolia bugs reais.
     Substituido por `try/except ImportError` em volta apenas do import — erros
     dentro do _app() agora propagam normalmente.
 
-[x] Fix Elsevier 100% sem abstract (2026-05-09)
+- [x] Fix Elsevier 100% sem abstract (2026-05-09)
     Provider nao passava view=COMPLETE na requisicao. View padrao STANDARD
     nao inclui dc:description (abstract). Resultado: 100% dos artigos da
     Elsevier vinham sem abstract, degradando ranking semantico, exportacao
     BibTeX e UI. Apos fix: 0% sem abstract (vs 36% no OpenAlex, esperado).
 
-[x] Renomear cache.set -> cache.store (2026-05-09)
+- [x] Renomear cache.set -> cache.store (2026-05-09)
     A funcao publica `def set(query, articles)` em cache.py shadowa o builtin
     `set()` em todo o modulo, quebrando qualquer chamada interna a set(rows).
     Renomeada para `cache.store()`. Atualizado cli.py, web.py, tests/test_cache.py.
 
-[x] Fix Article.__hash__/__eq__ nao normalizavam DOI (2026-05-09)
+- [x] Fix Article.__hash__/__eq__ nao normalizavam DOI (2026-05-09)
     Mesmo bug que dedup_articles tinha — OpenAlex retorna DOI com prefixo,
     Elsevier retorna bare. Article posto em set/dict nao deduplicava
     corretamente. Tambem: __eq__ nao verificava isinstance, gerando
     AttributeError ao comparar com nao-Article. Adicionado _norm_doi local
     em models.py (mirror de utils._normalize_doi para evitar import circular).
 
-[x] Mediums P1/P5/P6 (2026-05-09)
+- [x] Mediums P1/P5/P6 (2026-05-09)
     P1 — Persistir embeddings no SQLite: nova tabela article_embeddings
          (key, vec BLOB, dim, created_at) em cache.py. ranking.py agora
          tem hierarquia 3-camadas: dict in-memoria -> SQLite -> encode novo.
@@ -392,7 +408,7 @@ CONCLUIDO (historico)
     Tests: 55 -> 74 (+6 embeddings, +6 retractions, +7 clustering).
     Dependencias: scikit-learn (ja instalada via outra dep, agora explicita).
 
-[x] Quick wins P8/P2/P4/P3 (2026-05-09)
+- [x] Quick wins P8/P2/P4/P3 (2026-05-09)
     P8 — Logger nos providers: openalex/elsevier/ieee agora tem
          `logger = logging.getLogger(__name__)`. Elsevier e IEEE logam
          debug quando API key esta ausente.
@@ -408,7 +424,7 @@ CONCLUIDO (historico)
          slider. Click preenche o input e dispara rerender.
     Tests: 49 -> 55 (+6 em test_cache.py: invalidate, list_recent_queries).
 
-[x] Auditoria ROADMAP x codigo (2026-05-09)
+- [x] Auditoria ROADMAP x codigo (2026-05-09)
     Cross-referencia de cada item [x] e [ ] do ROADMAP contra o codigo
     real em src/. Resultado: todos os 27 itens marcados como concluidos
     foram confirmados implementados (cada arquivo/funcao mencionada

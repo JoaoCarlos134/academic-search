@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **Read `ROADMAP.txt` (repo root) before starting any task.** It is the canonical, always-current roadmap and changelog: open priorities, completed work (with dates), and explicitly discarded ideas all live there. After finishing a unit of work, update `ROADMAP.txt` in the same style. Do not keep a second copy of the roadmap in this file.
+> **Read `ROADMAP.md` (repo root) before starting any task.** It is the canonical, always-current roadmap and changelog: the board at the top is the only list of what is open; completed work (with dates) and discarded ideas follow it. After finishing a unit of work, update `ROADMAP.md` in the same style. Do not keep a second copy of the roadmap in this file.
 
 ## Commands
 
@@ -57,7 +57,7 @@ Each provider is `async def search(query: str, limit: int) -> list[Article]`. Al
 |----------|--------|--------------|
 | `openalex.py` | Functional — all `Article` fields populated | None (polite pool via `OPENALEX_EMAIL`) |
 | `elsevier.py` | Functional — Scopus Search API (`view=COMPLETE` caps count at 25) | `ELSEVIER_API_KEY`, `ELSEVIER_INST_TOKEN` |
-| `ieee.py` | Functional — but `venue_type`, `publisher`, `is_oa`, `oa_url`, `concepts` not yet extracted | `IEEE_API_KEY` |
+| `ieee.py` | Written, never run against the real API (no key). Fix AS-02 before adding one | `IEEE_API_KEY` |
 | `semanticscholar.py` | Functional — Graph API; `publisher`/`concepts` left `None`; 0.2s pre-request sleep + soft-fail on HTTP 429 | Optional `SEMANTIC_SCHOLAR_API_KEY` (anonymous tier otherwise) |
 
 **OpenAlex note:** set `OPENALEX_EMAIL` in `.env` to a real address to join the polite pool (better rate limits).
@@ -130,6 +130,6 @@ Both honour `HTTPX_VERIFY_SSL` and retry once with verification off on
 
 ## Roadmap
 
-**Status (2026-10-28): complete, in maintenance only.** OpenAlex, Elsevier/Scopus (the author has a working institutional key) and Semantic Scholar are in use. There is no IEEE key: treat the IEEE provider as untested against the live API and don't propose work that depends on it.
+**Status (2026-12-21): in maintenance; it is also the search engine of SciKeywordMap, which installs it as a library.** OpenAlex, Elsevier/Scopus (the author has a working institutional key) and Semantic Scholar are in use. There is no IEEE key: treat the IEEE provider as untested against the live API and don't propose work that depends on it.
 
-The roadmap and changelog live in **`ROADMAP.txt`** (repo root) — read it first and keep it current after each unit of work. Don't maintain a second copy here. Note one discarded idea worth not re-proposing: PT-BR abstract summarization via LLM was evaluated and dropped (hallucination risk once Elsevier abstracts were fixed) — see the DESCARTADAS section there.
+The roadmap and changelog live in **`ROADMAP.md`** (repo root) — read it first and keep it current after each unit of work. Don't maintain a second copy here. Note one discarded idea worth not re-proposing: PT-BR abstract summarization via LLM was evaluated and dropped (hallucination risk once Elsevier abstracts were fixed) — see the DESCARTADAS section there.
