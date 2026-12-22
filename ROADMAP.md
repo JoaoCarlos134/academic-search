@@ -21,13 +21,15 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
   em vez de cair sozinho.
 - [ ] **AS-08** · P3 · `_embedding_cache` cresce sem limite num processo que fica ligado (`ranking.py:33`).
 - [ ] **AS-15** · P3 · Uma busca que traz menos que o mínimo pedido nunca é lida do cache e gasta cota a cada
-  clique. Na página o mínimo é `min(3 x limite, 100)` (`web.py:66`); na linha de comando é o limite
+  clique. Na página o mínimo é `min(3 x limite, 100)` (`web.py:65`); na linha de comando é o limite
   (`cli.py:43`). Só Elsevier (teto de 25) com limite 9 ou mais cai sempre nisso na página. Reproduzido
   em 2026-12-22 na página, com um provedor falso de 20 artigos; na linha de comando, lido, não rodado. Pronto
   quando: repetir a busca não chamar a API.
 - [ ] **AS-16** · P2 · Enquanto uma fonte falha, a busca com todas nunca vem do cache: cada repetição consulta de
   novo as que responderam e gasta cota (`cli.py`, `web.py`, chave do `cache.store`). Reproduzido em 2026-12-22
-  com provedores falsos. Decidir: aceitar, ou só tentar de novo a fonte que falhou depois de alguns minutos.
+  com provedores falsos. Depois do AS-05 isso é o caso comum sem chave do Semantic Scholar: cada 429 faz a
+  repetição gastar cota da Elsevier. Decidir: aceitar, ou só tentar de novo a fonte que falhou depois de alguns
+  minutos.
 - [ ] **AS-17** · P2 · Artigo oculto com DOI volta se vier de outra base: o OpenAlex dá `https://doi.org/10.x`,
   Elsevier e Semantic Scholar dão `10.x`, e `_hide_key` guarda o texto como veio (`web.py:233`). Lido, não
   rodado, em 2026-12-22. Pronto quando: ocultar a cópia de uma base esconder a das outras, sem perder as chaves
@@ -49,7 +51,7 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
-- [x] 2026-12-22 — Testes das cinco correções acima: 101 passando; ruff limpo.
+- [x] 2026-12-22 — Testes das cinco correções abaixo: 101 passando; ruff limpo.
 - [x] 2026-12-22 — **AS-05**: o 429 do Semantic Scholar vira fonte com falha (`Semantic Scholar HTTP 429 (rate
   limit)`), que a tela avisa e o cache não toma por resultado completo. Sem chave isso aparece em buscas seguidas.
 - [x] 2026-12-22 — **AS-04**: a chave de ocultar artigo sem DOI usa SHA-256 do título. Artigos sem DOI ocultados
