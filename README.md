@@ -141,6 +141,11 @@ Flags for `search main`:
 uv run academic-web
 ```
 
+> **Legacy screen.** It keeps working but gets no new features: the search screen
+> now being developed is in SciKeywordMap (not public yet), which uses this package
+> as its engine. SciKeywordMap searches open sources only, so this screen is still
+> the one with Scopus and IEEE. The CLI and the library are not affected.
+
 Opens `http://localhost:8501`. Three tabs:
 
 - **Search** — query box, filters (year, source, publication type, OA, topic

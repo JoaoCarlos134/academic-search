@@ -145,6 +145,11 @@ Flags do `search main`:
 uv run academic-web
 ```
 
+> **Tela legada.** Continua funcionando, mas nao recebe novidades: a tela de busca
+> em desenvolvimento agora e a do SciKeywordMap (ainda nao publico), que usa este
+> pacote como motor. O SciKeywordMap busca so em bases abertas, entao esta tela
+> continua sendo a que tem Scopus e IEEE. A linha de comando e a biblioteca nao mudam.
+
 Abre `http://localhost:8501`. Tres abas (rotulos em ingles na interface):
 
 - **Search** (Busca) — campo de pesquisa, filtros (ano, fonte, tipo de

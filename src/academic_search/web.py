@@ -1,3 +1,7 @@
+"""Streamlit screen. Legacy since 2026-12-22: it keeps working but gets no new
+features; SciKeywordMap has the search screen that does. The engine, the CLI and
+the library API are not affected."""
+
 import asyncio
 import hashlib
 import logging
@@ -144,6 +148,10 @@ def _retractions_sidebar() -> None:
 def _app() -> None:
     st.set_page_config(page_title="Academic Search", layout="wide")
     st.title("Academic Search")
+    st.caption(
+        "Legacy screen: it keeps working but gets no new features. "
+        "New search features go to SciKeywordMap, which uses this package as its engine."
+    )
     _retractions_sidebar()
 
     # Initialize persistent state (outside tabs, always runs)

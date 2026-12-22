@@ -47,6 +47,11 @@ commit novo em `requirements.txt`.
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-20**: a tela em Streamlit é legada (avisos na tela, nos READMEs e no CLAUDE.md). A busca do
+  SciKeywordMap já faz o que ela fazia: filtros, buscas recentes, ocultar e restaurar, baixar a base de
+  retratações e exportar TSV, xlsx, BibTeX, RIS e CSV. Ficaram de fora o agrupamento por tópico (o mapa de
+  keywords de lá cumpre o papel) e Scopus e IEEE (lá só entram bases abertas). Decisão: não apagar, porque é a
+  única tela com essas duas bases.
 - [x] 2026-12-22 — **AS-19**: o que o SciKeywordMap precisa para juntar a busca ao mapa. Os exportadores saíram do
   `web.py` para `export.py`, sem Streamlit (BibTeX, RIS, CSV, TSV e xlsx), e a linha de comando passou a usar o
   mesmo módulo: o BibTeX dela não escapava chaves nem `%`, então um título podia quebrar o arquivo. Cada artigo

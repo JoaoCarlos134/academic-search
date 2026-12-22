@@ -93,7 +93,10 @@ Model is lazy-loaded on first use; if `sentence-transformers` is not installed o
 
 SQLite via SQLAlchemy. TTL 24h, keyed by `query` string plus the set of sources (column `sources`, sorted names). Rows from before that column have `NULL` there and are never served to the CLI or web app: which sources produced them is unknown. After a partial failure the CLI and web app store the result under the sources that answered only, so the next full search retries the failed one; the cost is that the full search is not served from cache while a source keeps failing (AS-16). Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
 
-### Web interface (`src/academic_search/web.py`)
+### Web interface (`src/academic_search/web.py`), legacy
+
+Legacy since 2026-12-22: fix bugs here, but new search features go to SciKeywordMap. It stays (not deleted) because it
+is the only screen with Scopus and IEEE, which SciKeywordMap leaves out on purpose (institutional keys).
 
 Streamlit single-page app (tabs: **Search**, **Export**, **Hidden**). All UI strings are English. Key design constraints:
 - All search results are persisted in `st.session_state.results` — never re-fetch on widget events.
