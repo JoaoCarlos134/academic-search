@@ -109,3 +109,15 @@ def test_partial_result_is_cached_for_the_sources_that_answered(fake):
     fake.down.add("semanticscholar")
     fake.web()
     assert fake.web("openalex") == ({"openalex"}, True, [])
+
+
+# ── AS-04: hide key of an article without DOI ──────────────────────────────
+
+
+def test_hide_key_without_doi_is_the_same_in_every_process():
+    article = Article(title="A paper without DOI", year=2024, doi=None,
+                      abstract=None, authors=[], venue=None, source="openalex",
+                      url=None)
+    # Pinned value: hidden articles are stored in the database and must still
+    # match after a restart.
+    assert web._hide_key(article) == "notitle_712b00d0a11f2353"

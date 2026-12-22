@@ -1,5 +1,6 @@
 import asyncio
 import csv
+import hashlib
 import io
 import logging
 import re
@@ -230,10 +231,14 @@ def _to_export_bibtex(articles: list[Article]) -> str:
 # ── selection helpers ─────────────────────────────────────────────────────────
 
 def _hide_key(article: Article) -> str:
-    """Stable hide key: DOI, or a hash of the title (position-independent)."""
+    """Stable hide key: DOI, or a hash of the title (position-independent).
+
+    Not hash(): it changes on every run, and hidden keys are stored.
+    """
     if article.doi:
         return article.doi
-    return f"notitle_{abs(hash(article.title or ''))}"
+    digest = hashlib.sha256((article.title or "").encode("utf-8")).hexdigest()
+    return f"notitle_{digest[:16]}"
 
 
 def _article_key(article: Article, idx: int) -> str:

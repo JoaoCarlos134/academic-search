@@ -12,8 +12,6 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Erros
 
-- [ ] **AS-04** · P2 · **Artigo oculto sem DOI volta na próxima sessão.** `_hide_key` usa `hash()`, que muda a cada processo
-  (`web.py:234`). Reproduzido em 2026-12-21: o mesmo título deu duas chaves em dois processos. Usar `hashlib`.
 - [ ] **AS-05** · P2 · Semantic Scholar sem chave devolve lista vazia no 429, então a tela não avisa que a base falhou
   (`providers/semanticscholar.py:34`).
 - [ ] **AS-06** · P2 · **Recência acima do teto para artigos do ano seguinte.** Um artigo de 2027 recebe 1,22 quando o máximo é
@@ -32,6 +30,10 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 - [ ] **AS-16** · P2 · Enquanto uma fonte falha, a busca com todas nunca vem do cache: cada repetição consulta de
   novo as que responderam e gasta cota (`cli.py`, `web.py`, chave do `cache.store`). Reproduzido em 2026-12-22
   com provedores falsos. Decidir: aceitar, ou só tentar de novo a fonte que falhou depois de alguns minutos.
+- [ ] **AS-17** · P2 · Artigo oculto com DOI volta se vier de outra base: o OpenAlex dá `https://doi.org/10.x`,
+  Elsevier e Semantic Scholar dão `10.x`, e `_hide_key` guarda o texto como veio (`web.py:233`). Lido, não
+  rodado, em 2026-12-22. Pronto quando: ocultar a cópia de uma base esconder a das outras, sem perder as chaves
+  já gravadas.
 
 ### Depois
 
@@ -49,6 +51,8 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-04**: a chave de ocultar artigo sem DOI usa SHA-256 do título. Artigos sem DOI ocultados
+  antes continuam listados na aba Hidden, mas a chave antiga já não casava depois de reiniciar.
 - [x] 2026-12-22 — **AS-03**: um resultado parcial é guardado só sob as fontes que responderam. A busca seguinte
   com todas consulta de novo a que falhou, e o termo continua nas buscas recentes. Custo: enquanto uma fonte
   falha, a busca com todas não vem do cache (AS-16). Rejeitado: não guardar nada, o que também tiraria o termo
