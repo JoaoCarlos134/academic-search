@@ -76,6 +76,38 @@ class TestCacheStoreGet:
         assert db.get("q_ttl") is None
 
 
+class TestSources:
+    def test_entry_only_matches_its_source_set(self, db):
+        db.store("q", [_art("10.1/a")], sources={"openalex", "elsevier"})
+        assert db.get("q", sources=["elsevier", "openalex"]) is not None
+        assert db.get("q", sources={"openalex"}) is None
+        assert db.get("q") is None
+
+    def test_invalidate_removes_every_source_set(self, db):
+        db.store("q", [_art("10.1/a")], sources={"openalex"})
+        db.store("q", [_art("10.1/b")], sources={"elsevier"})
+        assert db.invalidate("q") == 2
+
+    def test_cache_file_from_before_sources_still_opens(self, db):
+        with db._engine.connect() as conn:
+            conn.exec_driver_sql("ALTER TABLE article_cache DROP COLUMN sources")
+            conn.exec_driver_sql(
+                "INSERT INTO article_cache (query, cached_at, title, authors,"
+                " source, citations, score) VALUES ('old query',"
+                " datetime('now'), 'Old paper', '[]', 'openalex', 0, 0.5)"
+            )
+            conn.commit()
+        import importlib
+
+        importlib.reload(db)  # reopening the file runs the migration
+
+        assert db.list_recent_queries() == ["old query"]
+        # Which sources produced an old entry is unknown, so none reuses it.
+        assert db.get("old query", sources={"openalex"}) is None
+        db.store("old query", [_art("10.1/new")], sources={"openalex"})
+        assert db.get("old query", sources={"openalex"})[0].doi == "10.1/new"
+
+
 class TestCacheClear:
     def test_clear_removes_all(self, db):
         db.store("q1", [_art("10.1/a")])

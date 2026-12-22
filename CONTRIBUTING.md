@@ -50,7 +50,7 @@ academic-search/
 
 ```
 user → cli.py / web.py
-     → cache.get(query)          hit? return directly
+     → cache.get(query, sources) hit? return directly
                                  miss ↓
      → engine.search_all() → providers/*.py   (concurrent, asyncio.gather)
                        → dedup_articles()  (utils.py)

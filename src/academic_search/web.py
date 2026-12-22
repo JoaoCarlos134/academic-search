@@ -21,7 +21,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 import academic_search.cache as cache
-from academic_search import retractions
+from academic_search import engine, retractions
 from academic_search.cache import (
     clear_hidden,
     get_hidden_articles,
@@ -35,7 +35,6 @@ from academic_search.cache import (
     invalidate as cache_invalidate,
 )
 from academic_search.clustering import cluster_articles
-from academic_search.engine import search_all
 from academic_search.models import Article
 from academic_search.ranking import score_articles
 
@@ -47,7 +46,7 @@ async def _search_all(
     sources: set[str] | None = None,
 ) -> tuple[list[Article], list[str], dict[str, str], int]:
     """Return (deduplicated articles, failed provider names, errors dict, total_raw_count)."""
-    result = await search_all(query, limit, sources)
+    result = await engine.search_all(query, limit, sources)
     return result.articles, list(result.failed), result.failed, result.total_raw
 
 
@@ -63,7 +62,8 @@ def _fetch(
     The UI truncates to the real limit after applying filters.
     """
     fetch_limit = min(limit * 3, 100)
-    cached = cache.get(query, min_size=fetch_limit)
+    sources = set(sources or engine.PROVIDERS)  # part of the cache key
+    cached = cache.get(query, min_size=fetch_limit, sources=sources)
     if cached is not None:
         retractions.mark_retracted(cached)
         return cached, True, [], {}, 0, len(cached)
@@ -72,7 +72,7 @@ def _fetch(
     )
     ranked = score_articles(articles, query)
     retractions.mark_retracted(ranked)
-    cache.store(query, ranked)
+    cache.store(query, ranked, sources=sources)
     return ranked, False, failed, errors, total_raw, len(ranked)
 
 

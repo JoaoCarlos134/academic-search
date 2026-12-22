@@ -4,7 +4,7 @@ O quadro é a única lista do que está aberto. O histórico (sessões, decisõe
 
 ## Quadro
 
-Atualizado em 2026-12-21. `[ ]` aberto · `[~]` em andamento · `[x]` feito (com a data) · `[-]` descartado (com o motivo).
+Atualizado em 2026-12-22. `[ ]` aberto · `[~]` em andamento · `[x]` feito (com a data) · `[-]` descartado (com o motivo).
 P1 = resultado errado, dado perdido ou trava o próximo lançamento · P2 = fazer a seguir · P3 = bom ter.
 O ID não muda e não é reaproveitado; use-o na mensagem do commit.
 
@@ -12,10 +12,6 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Agora (em andamento ou primeiro da fila, até 3)
 
-- [ ] **AS-01** · P1 · **O filtro de fonte é ignorado quando a busca está em cache.** O cache guarda só o texto da busca, sem
-  as fontes (`cli.py:43`, `web.py:66`). Buscar no OpenAlex e depois só no Semantic Scholar mostra, na página, os
-  artigos do OpenAlex; na linha de comando dá "No results found" sem consultar nada. Reproduzido em 2026-12-21.
-  Pronto quando: as fontes entrarem na chave do cache, com teste.
 - [ ] **AS-02** · P1 · **A chave do IEEE aparece na mensagem de erro.** `raise_for_status()` põe a URL inteira, com `apikey=`,
   no texto que a página mostra e o log grava (`providers/ieee.py:37`). Reproduzido em 2026-12-21 com uma resposta 403
   simulada. Hoje não há chave; vaza no primeiro erro depois de pôr uma. É o que foi corrigido no OpenAlex em 2026-12-04.
@@ -53,6 +49,9 @@ O projeto está em manutenção, mas o SciKeywordMap o usa como motor de busca: 
 
 ### Feito desde o quadro
 
+- [x] 2026-12-22 — **AS-01**: as fontes entram na chave do cache (coluna `sources`). Entradas gravadas antes não
+  dizem de quais fontes vieram, então não são reaproveitadas: cada busca é refeita uma vez. Rejeitado: tratá-las
+  como "todas as fontes", o que manteria o erro por até 24 h.
 - [x] 2026-12-21 — Revisão do código e dos documentos: 5 erros reproduzidos (AS-01 a AS-04 e AS-06); este quadro criado a
   partir do `ROADMAP.txt`; READMEs, CONTRIBUTING e CLAUDE.md corrigidos (número de testes, campos do IEEE, nome deste
   arquivo). Testes: 87 passando; ruff limpo.

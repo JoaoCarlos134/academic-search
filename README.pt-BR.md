@@ -161,7 +161,7 @@ artigos retratados.
 
 ```
 cli.py / web.py
-  └─ cache.get(query)              hit → retorna
+  └─ cache.get(query, sources)     hit → retorna
                                    miss ↓
   └─ engine.search_all() ──┬─ openalex ─┐
                       ├─ elsevier ─┤ asyncio.gather (paralelo, falhas isoladas)
@@ -170,7 +170,7 @@ cli.py / web.py
         └─ dedup_articles()        DOI normalizado, depois titulo normalizado
         └─ score_articles()        similaridade + recencia + fonte + citacoes
         └─ mark_retracted()        lookup no Retraction Watch
-        └─ cache.store()           SQLite, TTL 24h
+        └─ cache.store()           SQLite, TTL 24h, chave: busca e fontes
   └─ cluster_articles()            KMeans opcional com K automatico
   └─ renderizacao / exportacao
 ```

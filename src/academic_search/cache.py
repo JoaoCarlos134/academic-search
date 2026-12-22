@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime, timedelta, timezone
+from typing import Iterable
 
 from sqlalchemy import (
     Boolean,
@@ -60,6 +61,8 @@ class _CachedArticle(_Base):
     concepts = Column(Text, nullable=True)  # JSON-encoded list[str] | None
     keywords = Column(Text, nullable=True)  # JSON-encoded list[str] | None
     retracted = Column(Boolean, nullable=True)
+    # Sorted provider names that produced the entry; NULL in older cache files.
+    sources = Column(String, nullable=True)
 
 
 class _HiddenArticle(_Base):
@@ -90,6 +93,7 @@ _EXTRA_COLS = {
     "concepts": "TEXT",
     "keywords": "TEXT",
     "retracted": "BOOLEAN",
+    "sources": "VARCHAR",
 }
 
 
@@ -197,17 +201,25 @@ def count_hidden() -> int:
         return session.query(_HiddenArticle).count()
 
 
-def get(query: str, min_size: int = 0) -> list[Article] | None:
+def _sources_key(sources: Iterable[str] | None) -> str | None:
+    return ",".join(sorted(sources)) if sources is not None else None
+
+
+def get(
+    query: str, min_size: int = 0, sources: Iterable[str] | None = None
+) -> list[Article] | None:
     """Return cached articles for query if within TTL and count >= min_size.
 
+    An entry only matches the exact set of sources it was stored with.
     Pass min_size=limit so a cache entry from a smaller prior search never
-    silently caps a larger request. Use `store(query, articles)` to save.
+    silently caps a larger request. Use `store(query, articles, sources)` to save.
     """
     cutoff = _utcnow() - TTL
     with Session(_engine) as session:
         rows = session.scalars(
             select(_CachedArticle)
             .where(_CachedArticle.query == query)
+            .where(_CachedArticle.sources == _sources_key(sources))
             .where(_CachedArticle.cached_at >= cutoff)
         ).all()
     if not rows or len(rows) < min_size:
@@ -215,15 +227,23 @@ def get(query: str, min_size: int = 0) -> list[Article] | None:
     return [_to_article(r) for r in rows]
 
 
-def store(query: str, articles: list[Article]) -> None:
-    """Persist articles for a query, replacing any existing entry."""
+def store(
+    query: str, articles: list[Article], sources: Iterable[str] | None = None
+) -> None:
+    """Persist articles for a query and source set, replacing that entry."""
     now = _utcnow()
+    key = _sources_key(sources)
     with Session(_engine) as session:
-        session.execute(delete(_CachedArticle).where(_CachedArticle.query == query))
+        session.execute(
+            delete(_CachedArticle)
+            .where(_CachedArticle.query == query)
+            .where(_CachedArticle.sources == key)
+        )
         for article in articles:
             session.add(
                 _CachedArticle(
                     query=query,
+                    sources=key,
                     doi=article.doi,
                     cached_at=now,
                     title=article.title,

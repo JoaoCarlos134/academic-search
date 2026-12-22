@@ -10,8 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 import academic_search.cache as cache
-from academic_search import retractions
-from academic_search.engine import search_all
+from academic_search import engine, retractions
 from academic_search.models import Article
 from academic_search.ranking import score_articles
 
@@ -38,9 +37,10 @@ def main(
     """Search academic papers across multiple sources."""
     console.print(f"\nSearching: [bold cyan]{query}[/bold cyan]\n")
 
-    active_sources = set(source) if source else None
+    # No --source means every provider. The set is part of the cache key.
+    active_sources = set(source) if source else set(engine.PROVIDERS)
 
-    cached = cache.get(query, min_size=limit)
+    cached = cache.get(query, min_size=limit, sources=active_sources)
     if cached is not None:
         console.print("[dim]cache hit[/dim]")
         ranked = cached
@@ -50,14 +50,12 @@ def main(
         fetch_limit = min(limit * 3, 100)
         articles = asyncio.run(_search_all(query, fetch_limit, sources=active_sources))
         ranked = score_articles(articles, query)
-        cache.store(query, ranked)
+        cache.store(query, ranked, sources=active_sources)
 
     n_retracted = retractions.mark_retracted(ranked)
     if n_retracted:
         console.print(f"[red]Warning: {n_retracted} retracted article(s) flagged.[/red]")
 
-    # Source filter applied post-fetch as well, so cached entries from a
-    # different source set are filtered correctly on subsequent calls.
     results = _apply_filters(ranked, year_from=year_from, year_to=year_to, sources=source, oa_only=oa_only)
     results = results[:limit]
 
@@ -99,7 +97,7 @@ async def _search_all(
 ) -> list[Article]:
     """Call enabled providers concurrently (see engine.search_all); failed
     providers are reported and skipped."""
-    result = await search_all(query, limit, sources)
+    result = await engine.search_all(query, limit, sources)
     for name, err in result.failed.items():
         console.print(f"[yellow]Warning: provider {name} failed ({err}). Continuing without it.[/yellow]")
     return result.articles

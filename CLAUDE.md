@@ -31,7 +31,7 @@ uv run pytest
 uv run search main "machine learning" --limit 5
 ```
 
-Python version is managed via `.python-version` (currently 3.14). Tests live in `tests/` (pytest) — run them with `uv run pytest`. There is no `test_web.py`; the Streamlit layer is verified by running the app.
+Python version is managed via `.python-version` (currently 3.14). Tests live in `tests/` (pytest) — run them with `uv run pytest`. `tests/test_cli_web.py` covers the search flow of the CLI and the web app with fake providers; the Streamlit rendering has no tests and is verified by running the app. `tests/conftest.py` points `CACHE_DB` at a temporary file, so tests never open the real cache.
 
 ## Architecture
 
@@ -83,7 +83,7 @@ Model is lazy-loaded on first use; if `sentence-transformers` is not installed o
 
 ### Cache (`src/academic_search/cache.py`)
 
-SQLite via SQLAlchemy. TTL 24h, keyed by `query` string. Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
+SQLite via SQLAlchemy. TTL 24h, keyed by `query` string plus the set of sources (column `sources`, sorted names). Rows from before that column have `NULL` there and are never served to the CLI or web app: which sources produced them is unknown. Stores all `Article` fields including the extended ones. Has a `_migrate()` function that adds missing columns to existing databases (backward-compatible schema evolution).
 
 ### Web interface (`src/academic_search/web.py`)
 
@@ -130,6 +130,6 @@ Both honour `HTTPX_VERIFY_SSL` and retry once with verification off on
 
 ## Roadmap
 
-**Status (2026-12-21): in maintenance; it is also the search engine of SciKeywordMap, which installs it as a library.** OpenAlex, Elsevier/Scopus (the author has a working institutional key) and Semantic Scholar are in use. There is no IEEE key: treat the IEEE provider as untested against the live API and don't propose work that depends on it.
+**Status (2026-12-22): in maintenance; it is also the search engine of SciKeywordMap, which installs it as a library.** OpenAlex, Elsevier/Scopus (the author has a working institutional key) and Semantic Scholar are in use. There is no IEEE key: treat the IEEE provider as untested against the live API and don't propose work that depends on it.
 
 The roadmap and changelog live in **`ROADMAP.md`** (repo root) — read it first and keep it current after each unit of work. Don't maintain a second copy here. Note one discarded idea worth not re-proposing: PT-BR abstract summarization via LLM was evaluated and dropped (hallucination risk once Elsevier abstracts were fixed) — see the DESCARTADAS section there.

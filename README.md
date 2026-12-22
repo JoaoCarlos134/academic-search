@@ -157,7 +157,7 @@ retracted-paper dataset.
 
 ```
 cli.py / web.py
-  └─ cache.get(query)              hit → return
+  └─ cache.get(query, sources)     hit → return
                                    miss ↓
   └─ engine.search_all() ──┬─ openalex ─┐
                       ├─ elsevier ─┤ asyncio.gather (concurrent, fault-isolated)
@@ -166,7 +166,7 @@ cli.py / web.py
         └─ dedup_articles()        normalized DOI, then normalized title
         └─ score_articles()        similarity + recency + source + citations
         └─ mark_retracted()        Retraction Watch lookup
-        └─ cache.store()           SQLite, 24h TTL
+        └─ cache.store()           SQLite, 24h TTL, keyed by query and sources
   └─ cluster_articles()            optional KMeans with auto-K
   └─ render / export
 ```
